@@ -1459,11 +1459,29 @@
                 }
             } else {
                 rankEl.textContent = "2500+";
-                totalStreamsEl.textContent = "< 725M";
+                totalStreamsEl.textContent = getDynamicCutoffLabel();
                 dailyStreamsEl.textContent = "--";
                 setLifetimeAvgBadge(null, null, null);
                 milestoneBadge.style.display = "none";
             }
+        }
+
+        function getDynamicCutoffLabel() {
+            const list = Array.isArray(window.TOP_2500_DATA) ? window.TOP_2500_DATA : [];
+            if (list.length === 0) return "< 732M";
+
+            // Prefer exact rank #2500; fallback to highest rank <= 2500 or last item
+            let refTrack = list.find(t => Number(t.rank) === 2500 && Number(t.streams) > 0);
+            if (!refTrack) {
+                const underOrEq2500 = list.filter(t => Number(t.rank) <= 2500 && Number(t.streams) > 0);
+                refTrack = underOrEq2500.length > 0 ? underOrEq2500[underOrEq2500.length - 1] : list[list.length - 1];
+            }
+
+            const streams = Number(refTrack?.streams || 0);
+            if (!streams || isNaN(streams)) return "< 732M";
+
+            const cutoffMillions = Math.ceil(streams / 1000000);
+            return `< ${cutoffMillions}M`;
         }
 
         // Smooth Local Progress Animation
