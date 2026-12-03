@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T00:06:23",
+  "updatedAt": "2026-12-04T00:31:39",
   "tracks": [
     {
       "slug": "self_aware",
@@ -26,7 +26,7 @@
       "file": "reverse_psychology.json",
       "pointsCount": 150,
       "lastDatetime": "2026-12-03T03:00",
-      "lastStreams": 16775947
+      "lastStreams": 16949934
     },
     {
       "slug": "stupid_face",

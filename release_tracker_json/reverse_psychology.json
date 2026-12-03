@@ -1044,9 +1044,9 @@
   },
   {
     "datetime": "2026-12-03T03:00",
-    "streams": 16775947,
-    "deltaStreams": 0,
+    "streams": 16949934,
+    "deltaStreams": 173987,
     "deltaMins": 1440,
-    "ratePerMin": 0
+    "ratePerMin": 121
   }
 ]
