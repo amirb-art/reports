@@ -1,0 +1,660 @@
+[
+  {
+    "datetime": "2026-10-16T09:33:12",
+    "streams": 21800,
+    "deltaStreams": 0,
+    "deltaMins": 0,
+    "ratePerMin": 0
+  },
+  {
+    "datetime": "2026-10-16T09:57:20",
+    "streams": 24060,
+    "deltaStreams": 2260,
+    "deltaMins": 24.1,
+    "ratePerMin": 94
+  },
+  {
+    "datetime": "2026-10-16T11:54:51",
+    "streams": 36000,
+    "deltaStreams": 11940,
+    "deltaMins": 117.5,
+    "ratePerMin": 102
+  },
+  {
+    "datetime": "2026-10-16T13:28:13",
+    "streams": 45600,
+    "deltaStreams": 9600,
+    "deltaMins": 93.4,
+    "ratePerMin": 103
+  },
+  {
+    "datetime": "2026-10-16T14:53:28",
+    "streams": 54300,
+    "deltaStreams": 8700,
+    "deltaMins": 85.2,
+    "ratePerMin": 102
+  },
+  {
+    "datetime": "2026-10-16T16:34:44",
+    "streams": 66000,
+    "deltaStreams": 11700,
+    "deltaMins": 101.3,
+    "ratePerMin": 116
+  },
+  {
+    "datetime": "2026-10-16T18:13:57",
+    "streams": 78750,
+    "deltaStreams": 12750,
+    "deltaMins": 99.2,
+    "ratePerMin": 129
+  },
+  {
+    "datetime": "2026-10-16T20:21:51",
+    "streams": 95500,
+    "deltaStreams": 16750,
+    "deltaMins": 127.9,
+    "ratePerMin": 131
+  },
+  {
+    "datetime": "2026-10-16T21:51:45",
+    "streams": 105850,
+    "deltaStreams": 10350,
+    "deltaMins": 89.9,
+    "ratePerMin": 115
+  },
+  {
+    "datetime": "2026-10-17T08:50:02",
+    "streams": 144500,
+    "deltaStreams": 38650,
+    "deltaMins": 658.3,
+    "ratePerMin": 59
+  },
+  {
+    "datetime": "2026-10-17T13:21",
+    "streams": 155340,
+    "deltaStreams": 10840,
+    "deltaMins": 271,
+    "ratePerMin": 40
+  },
+  {
+    "datetime": "2026-10-17T15:12:47",
+    "streams": 160400,
+    "deltaStreams": 5060,
+    "deltaMins": 111.8,
+    "ratePerMin": 45
+  },
+  {
+    "datetime": "2026-10-17T18:28:52",
+    "streams": 170000,
+    "deltaStreams": 9600,
+    "deltaMins": 196.1,
+    "ratePerMin": 49
+  },
+  {
+    "datetime": "2026-10-17T23:28:41",
+    "streams": 183500,
+    "deltaStreams": 13500,
+    "deltaMins": 299.8,
+    "ratePerMin": 45
+  },
+  {
+    "datetime": "2026-10-18T01:01:50",
+    "streams": 186820,
+    "deltaStreams": 3320,
+    "deltaMins": 93.2,
+    "ratePerMin": 36
+  },
+  {
+    "datetime": "2026-10-18T09:49:55",
+    "streams": 199820,
+    "deltaStreams": 13000,
+    "deltaMins": 528.1,
+    "ratePerMin": 25
+  },
+  {
+    "datetime": "2026-10-18T15:10:06",
+    "streams": 210900,
+    "deltaStreams": 11080,
+    "deltaMins": 320.2,
+    "ratePerMin": 35
+  },
+  {
+    "datetime": "2026-10-18T17:47:28",
+    "streams": 217380,
+    "deltaStreams": 6480,
+    "deltaMins": 157.4,
+    "ratePerMin": 41
+  },
+  {
+    "datetime": "2026-10-18T19:45:20",
+    "streams": 222680,
+    "deltaStreams": 5300,
+    "deltaMins": 117.9,
+    "ratePerMin": 45
+  },
+  {
+    "datetime": "2026-10-19T00:05:50",
+    "streams": 233000,
+    "deltaStreams": 10320,
+    "deltaMins": 260.5,
+    "ratePerMin": 40
+  },
+  {
+    "datetime": "2026-10-19T11:59:59",
+    "streams": 254100,
+    "deltaStreams": 21100,
+    "deltaMins": 714.1,
+    "ratePerMin": 30
+  },
+  {
+    "datetime": "2026-10-19T20:01:09",
+    "streams": 275340,
+    "deltaStreams": 21240,
+    "deltaMins": 481.2,
+    "ratePerMin": 44
+  },
+  {
+    "datetime": "2026-10-19T21:35:49",
+    "streams": 279630,
+    "deltaStreams": 4290,
+    "deltaMins": 94.7,
+    "ratePerMin": 45
+  },
+  {
+    "datetime": "2026-10-19T23:53:21",
+    "streams": 289500,
+    "deltaStreams": 9870,
+    "deltaMins": 137.5,
+    "ratePerMin": 72
+  },
+  {
+    "datetime": "2026-10-20T14:19:49",
+    "streams": 318900,
+    "deltaStreams": 29400,
+    "deltaMins": 866.5,
+    "ratePerMin": 34
+  },
+  {
+    "datetime": "2026-10-20T16:09:28",
+    "streams": 323930,
+    "deltaStreams": 5030,
+    "deltaMins": 109.7,
+    "ratePerMin": 46
+  },
+  {
+    "datetime": "2026-10-20T19:24:39",
+    "streams": 333400,
+    "deltaStreams": 9470,
+    "deltaMins": 195.2,
+    "ratePerMin": 49
+  },
+  {
+    "datetime": "2026-10-20T21:04:55",
+    "streams": 338380,
+    "deltaStreams": 4980,
+    "deltaMins": 100.3,
+    "ratePerMin": 50
+  },
+  {
+    "datetime": "2026-10-21T10:25:45",
+    "streams": 371900,
+    "deltaStreams": 33520,
+    "deltaMins": 800.8,
+    "ratePerMin": 42
+  },
+  {
+    "datetime": "2026-10-21T13:23:43",
+    "streams": 382750,
+    "deltaStreams": 10850,
+    "deltaMins": 178,
+    "ratePerMin": 61
+  },
+  {
+    "datetime": "2026-10-21T15:04:36",
+    "streams": 390350,
+    "deltaStreams": 7600,
+    "deltaMins": 100.9,
+    "ratePerMin": 75
+  },
+  {
+    "datetime": "2026-10-21T21:58:39",
+    "streams": 428900,
+    "deltaStreams": 38550,
+    "deltaMins": 414.1,
+    "ratePerMin": 93
+  },
+  {
+    "datetime": "2026-10-22T00:09:45",
+    "streams": 439350,
+    "deltaStreams": 10450,
+    "deltaMins": 131.1,
+    "ratePerMin": 80
+  },
+  {
+    "datetime": "2026-10-22T12:41:16",
+    "streams": 478770,
+    "deltaStreams": 39420,
+    "deltaMins": 751.5,
+    "ratePerMin": 52
+  },
+  {
+    "datetime": "2026-10-22T14:43:38",
+    "streams": 487700,
+    "deltaStreams": 8930,
+    "deltaMins": 122.4,
+    "ratePerMin": 73
+  },
+  {
+    "datetime": "2026-10-22T16:01:55",
+    "streams": 493800,
+    "deltaStreams": 6100,
+    "deltaMins": 78.3,
+    "ratePerMin": 78
+  },
+  {
+    "datetime": "2026-10-22T18:43:58",
+    "streams": 508000,
+    "deltaStreams": 14200,
+    "deltaMins": 162.1,
+    "ratePerMin": 88
+  },
+  {
+    "datetime": "2026-10-22T20:11:50",
+    "streams": 516460,
+    "deltaStreams": 8460,
+    "deltaMins": 87.9,
+    "ratePerMin": 96
+  },
+  {
+    "datetime": "2026-10-23T10:09:13",
+    "streams": 574940,
+    "deltaStreams": 58480,
+    "deltaMins": 837.4,
+    "ratePerMin": 70
+  },
+  {
+    "datetime": "2026-10-23T14:05:41",
+    "streams": 594000,
+    "deltaStreams": 19060,
+    "deltaMins": 236.5,
+    "ratePerMin": 81
+  },
+  {
+    "datetime": "2026-10-23T17:15:22",
+    "streams": 613900,
+    "deltaStreams": 19900,
+    "deltaMins": 189.7,
+    "ratePerMin": 105
+  },
+  {
+    "datetime": "2026-10-23T18:51:09",
+    "streams": 625740,
+    "deltaStreams": 11840,
+    "deltaMins": 95.8,
+    "ratePerMin": 124
+  },
+  {
+    "datetime": "2026-10-23T21:28:58",
+    "streams": 644700,
+    "deltaStreams": 18960,
+    "deltaMins": 157.8,
+    "ratePerMin": 120
+  },
+  {
+    "datetime": "2026-10-24T10:23:29",
+    "streams": 696400,
+    "deltaStreams": 51700,
+    "deltaMins": 774.5,
+    "ratePerMin": 67
+  },
+  {
+    "datetime": "2026-10-24T17:20:38",
+    "streams": 733500,
+    "deltaStreams": 37100,
+    "deltaMins": 417.1,
+    "ratePerMin": 89
+  },
+  {
+    "datetime": "2026-10-24T20:15:03",
+    "streams": 753500,
+    "deltaStreams": 20000,
+    "deltaMins": 174.4,
+    "ratePerMin": 115
+  },
+  {
+    "datetime": "2026-10-25T00:28:51",
+    "streams": 778430,
+    "deltaStreams": 24930,
+    "deltaMins": 253.8,
+    "ratePerMin": 98
+  },
+  {
+    "datetime": "2026-10-25T08:00:01",
+    "streams": 807078,
+    "deltaStreams": 28648,
+    "deltaMins": 451.2,
+    "ratePerMin": 63
+  },
+  {
+    "datetime": "2026-10-25T13:28:17",
+    "streams": 828380,
+    "deltaStreams": 21302,
+    "deltaMins": 328.3,
+    "ratePerMin": 65
+  },
+  {
+    "datetime": "2026-10-25T13:42:09",
+    "streams": 829647,
+    "deltaStreams": 1267,
+    "deltaMins": 13.9,
+    "ratePerMin": 91
+  },
+  {
+    "datetime": "2026-10-25T14:30:00",
+    "streams": 833882,
+    "deltaStreams": 4235,
+    "deltaMins": 47.9,
+    "ratePerMin": 89
+  },
+  {
+    "datetime": "2026-10-25T15:30:00",
+    "streams": 839421,
+    "deltaStreams": 5539,
+    "deltaMins": 60,
+    "ratePerMin": 92
+  },
+  {
+    "datetime": "2026-10-25T16:30:01",
+    "streams": 845240,
+    "deltaStreams": 5819,
+    "deltaMins": 60,
+    "ratePerMin": 97
+  },
+  {
+    "datetime": "2026-10-25T17:30:01",
+    "streams": 851589,
+    "deltaStreams": 6349,
+    "deltaMins": 60,
+    "ratePerMin": 106
+  },
+  {
+    "datetime": "2026-10-25T18:30:00",
+    "streams": 858179,
+    "deltaStreams": 6590,
+    "deltaMins": 60,
+    "ratePerMin": 110
+  },
+  {
+    "datetime": "2026-10-25T19:30:00",
+    "streams": 864945,
+    "deltaStreams": 6766,
+    "deltaMins": 60,
+    "ratePerMin": 113
+  },
+  {
+    "datetime": "2026-10-26T03:00",
+    "streams": 898981,
+    "deltaStreams": 34036,
+    "deltaMins": 450,
+    "ratePerMin": 76
+  },
+  {
+    "datetime": "2026-10-27T03:00",
+    "streams": 1041465,
+    "deltaStreams": 142484,
+    "deltaMins": 1440,
+    "ratePerMin": 99
+  },
+  {
+    "datetime": "2026-10-28T03:00",
+    "streams": 1189046,
+    "deltaStreams": 147581,
+    "deltaMins": 1440,
+    "ratePerMin": 102
+  },
+  {
+    "datetime": "2026-10-29T03:00",
+    "streams": 1329926,
+    "deltaStreams": 140880,
+    "deltaMins": 1440,
+    "ratePerMin": 98
+  },
+  {
+    "datetime": "2026-10-30T03:00",
+    "streams": 1488258,
+    "deltaStreams": 158332,
+    "deltaMins": 1440,
+    "ratePerMin": 110
+  },
+  {
+    "datetime": "2026-10-31T03:00",
+    "streams": 1681599,
+    "deltaStreams": 193341,
+    "deltaMins": 1440,
+    "ratePerMin": 134
+  },
+  {
+    "datetime": "2026-11-01T03:00",
+    "streams": 1833901,
+    "deltaStreams": 152302,
+    "deltaMins": 1440,
+    "ratePerMin": 106
+  },
+  {
+    "datetime": "2026-11-02T03:00",
+    "streams": 1966031,
+    "deltaStreams": 132130,
+    "deltaMins": 1440,
+    "ratePerMin": 92
+  },
+  {
+    "datetime": "2026-11-03T03:00",
+    "streams": 2138635,
+    "deltaStreams": 172604,
+    "deltaMins": 1440,
+    "ratePerMin": 120
+  },
+  {
+    "datetime": "2026-11-04T03:00",
+    "streams": 2311909,
+    "deltaStreams": 173274,
+    "deltaMins": 1440,
+    "ratePerMin": 120
+  },
+  {
+    "datetime": "2026-11-05T03:00",
+    "streams": 2521260,
+    "deltaStreams": 209351,
+    "deltaMins": 1440,
+    "ratePerMin": 145
+  },
+  {
+    "datetime": "2026-11-06T03:00",
+    "streams": 2720387,
+    "deltaStreams": 199127,
+    "deltaMins": 1440,
+    "ratePerMin": 138
+  },
+  {
+    "datetime": "2026-11-07T03:00",
+    "streams": 2957372,
+    "deltaStreams": 236985,
+    "deltaMins": 1440,
+    "ratePerMin": 165
+  },
+  {
+    "datetime": "2026-11-08T03:00",
+    "streams": 3162174,
+    "deltaStreams": 204802,
+    "deltaMins": 1440,
+    "ratePerMin": 142
+  },
+  {
+    "datetime": "2026-11-09T03:00",
+    "streams": 3403822,
+    "deltaStreams": 241648,
+    "deltaMins": 1440,
+    "ratePerMin": 168
+  },
+  {
+    "datetime": "2026-11-10T03:00",
+    "streams": 3688038,
+    "deltaStreams": 284216,
+    "deltaMins": 1440,
+    "ratePerMin": 197
+  },
+  {
+    "datetime": "2026-11-11T03:00",
+    "streams": 3904722,
+    "deltaStreams": 216684,
+    "deltaMins": 1440,
+    "ratePerMin": 150
+  },
+  {
+    "datetime": "2026-11-12T03:00",
+    "streams": 4074280,
+    "deltaStreams": 169558,
+    "deltaMins": 1440,
+    "ratePerMin": 118
+  },
+  {
+    "datetime": "2026-11-13T03:00",
+    "streams": 4253361,
+    "deltaStreams": 179081,
+    "deltaMins": 1440,
+    "ratePerMin": 124
+  },
+  {
+    "datetime": "2026-11-14T03:00",
+    "streams": 4448200,
+    "deltaStreams": 194839,
+    "deltaMins": 1440,
+    "ratePerMin": 135
+  },
+  {
+    "datetime": "2026-11-15T03:00",
+    "streams": 4617913,
+    "deltaStreams": 169713,
+    "deltaMins": 1440,
+    "ratePerMin": 118
+  },
+  {
+    "datetime": "2026-11-16T03:00",
+    "streams": 4760563,
+    "deltaStreams": 142650,
+    "deltaMins": 1440,
+    "ratePerMin": 99
+  },
+  {
+    "datetime": "2026-11-17T03:00",
+    "streams": 4951077,
+    "deltaStreams": 190514,
+    "deltaMins": 1440,
+    "ratePerMin": 132
+  },
+  {
+    "datetime": "2026-11-18T03:00",
+    "streams": 5138756,
+    "deltaStreams": 187679,
+    "deltaMins": 1440,
+    "ratePerMin": 130
+  },
+  {
+    "datetime": "2026-11-19T03:00",
+    "streams": 5333366,
+    "deltaStreams": 194610,
+    "deltaMins": 1440,
+    "ratePerMin": 135
+  },
+  {
+    "datetime": "2026-11-20T03:00",
+    "streams": 5520683,
+    "deltaStreams": 187317,
+    "deltaMins": 1440,
+    "ratePerMin": 130
+  },
+  {
+    "datetime": "2026-11-21T03:00",
+    "streams": 5703162,
+    "deltaStreams": 182479,
+    "deltaMins": 1440,
+    "ratePerMin": 127
+  },
+  {
+    "datetime": "2026-11-22T03:00",
+    "streams": 5847420,
+    "deltaStreams": 144258,
+    "deltaMins": 1440,
+    "ratePerMin": 100
+  },
+  {
+    "datetime": "2026-11-23T03:00",
+    "streams": 5983938,
+    "deltaStreams": 136518,
+    "deltaMins": 1440,
+    "ratePerMin": 95
+  },
+  {
+    "datetime": "2026-11-24T03:00",
+    "streams": 6145694,
+    "deltaStreams": 161756,
+    "deltaMins": 1440,
+    "ratePerMin": 112
+  },
+  {
+    "datetime": "2026-11-25T03:00",
+    "streams": 6305238,
+    "deltaStreams": 159544,
+    "deltaMins": 1440,
+    "ratePerMin": 111
+  },
+  {
+    "datetime": "2026-11-26T03:00",
+    "streams": 6459998,
+    "deltaStreams": 154760,
+    "deltaMins": 1440,
+    "ratePerMin": 107
+  },
+  {
+    "datetime": "2026-11-27T03:00",
+    "streams": 6596068,
+    "deltaStreams": 136070,
+    "deltaMins": 1440,
+    "ratePerMin": 94
+  },
+  {
+    "datetime": "2026-11-28T03:00",
+    "streams": 6733756,
+    "deltaStreams": 137688,
+    "deltaMins": 1440,
+    "ratePerMin": 96
+  },
+  {
+    "datetime": "2026-11-29T03:00",
+    "streams": 6853189,
+    "deltaStreams": 119433,
+    "deltaMins": 1440,
+    "ratePerMin": 83
+  },
+  {
+    "datetime": "2026-11-30T03:00",
+    "streams": 6959401,
+    "deltaStreams": 106212,
+    "deltaMins": 1440,
+    "ratePerMin": 74
+  },
+  {
+    "datetime": "2026-12-01T03:00",
+    "streams": 7106556,
+    "deltaStreams": 147155,
+    "deltaMins": 1440,
+    "ratePerMin": 102
+  },
+  {
+    "datetime": "2026-12-02T03:00",
+    "streams": 7260881,
+    "deltaStreams": 154325,
+    "deltaMins": 1440,
+    "ratePerMin": 107
+  }
+]

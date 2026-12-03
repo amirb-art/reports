@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming Momentum &amp; Damped Trend Forecast</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Load Chart.js and Date Adapter -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <!-- Load Chart.js DataLabels plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <!-- Load Chart.js Zoom plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f3f4f6;
+        }
+        canvas {
+            direction: ltr !important;
+        }
+        @keyframes spinRefresh {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning-icon {
+            animation: spinRefresh 0.7s linear infinite;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.0.0</span>
+            </div>
+            <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
+        </div>
+
+        <div class="p-4 md:p-6">
+
+            <!-- Cloud Track Selector Bar -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-xl p-4 md:p-5 mb-6 shadow-md border border-indigo-800/60">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                        <label for="trackSelector" class="text-xs font-bold uppercase tracking-wider text-indigo-300 whitespace-nowrap">
+                            🎵 Active Track:
+                        </label>
+                        <select id="trackSelector" onchange="onTrackSelected()" class="flex-1 bg-slate-800 text-white font-semibold text-sm md:text-base px-4 py-2.5 rounded-lg border border-indigo-500/50 focus:ring-2 focus:ring-indigo-400 outline-none cursor-pointer">
+                            <option value="">Loading catalog from GitHub...</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnRefreshLive" onclick="refreshCurrentTrack()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-sm font-bold rounded-lg shadow-sm transition flex items-center gap-2 whitespace-nowrap">
+                            <span id="refreshIcon">🔄</span>
+                            <span>Refresh Live Data</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span id="liveTrackTitle" class="font-bold text-white">—</span>
+                        <span id="livePointsBadge" class="bg-white/10 px-2.5 py-0.5 rounded-full font-mono">0 points</span>
+                        <span id="liveLastUpdate" class="bg-white/10 px-2.5 py-0.5 rounded-full font-mono">Last update: —</span>
+                    </div>
+                    <span id="liveTotalBadge" class="text-emerald-300 font-bold font-mono text-sm"></span>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="errorMessage" class="hidden mb-4 text-red-700 text-sm font-semibold bg-red-50 p-3 rounded-lg border border-red-200"></div>
+            <div id="successMessage" class="hidden mb-4 text-green-700 text-sm font-semibold bg-green-50 p-3 rounded-lg border border-green-200"></div>
+
+            <!-- Stats Cards - Damped Trend Forecast (21 Days + 733M & 1B Milestones) -->
+            <div class="mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-2">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <span>📈</span>
+                            <span>Damped Trend Forecast (14D Lookback → 21D Ahead + Milestones)</span>
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Exponential smoothing on daily velocity (Holt's Damped Trend): <span class="font-mono font-bold text-indigo-600">r̂(t+h) = lₜ + bₜ · ∑φⁱ</span></p>
+                    </div>
+                    <span id="modelParamsBadge" class="text-xs bg-indigo-100 text-indigo-800 px-3 py-1.5 rounded-full font-mono self-start md:self-auto border border-indigo-200">Computing model...</span>
+                </div>
+
+                <!-- 21-Day Horizon Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-gradient-to-br from-purple-50 to-indigo-50 p-6 rounded-xl border border-purple-200 shadow-sm text-center transition hover:shadow-md">
+                        <p class="text-sm text-purple-800 font-semibold mb-1">7-Day Forecast (+7D)</p>
+                        <p id="statDamped7" class="text-3xl font-extrabold text-purple-700">---</p>
+                        <p id="statDamped7Delta" class="text-xs text-purple-600 font-medium mt-1"></p>
+                    </div>
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 p-6 rounded-xl border border-indigo-200 shadow-sm text-center transition hover:shadow-md">
+                        <p class="text-sm text-indigo-800 font-semibold mb-1">14-Day Forecast (+14D)</p>
+                        <p id="statDamped14" class="text-3xl font-extrabold text-indigo-700">---</p>
+                        <p id="statDamped14Delta" class="text-xs text-indigo-600 font-medium mt-1"></p>
+                    </div>
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-6 rounded-xl border border-emerald-200 shadow-sm text-center transition hover:shadow-md">
+                        <p class="text-sm text-emerald-800 font-semibold mb-1">21-Day Forecast (+21D)</p>
+                        <p id="statDamped21" class="text-3xl font-extrabold text-emerald-700">---</p>
+                        <p id="statDamped21Delta" class="text-xs text-emerald-600 font-medium mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Milestone Cards: 733M & 1B -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-6 rounded-xl border border-amber-300 shadow-sm text-center transition hover:shadow-md">
+                        <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                            <span>🎯</span>
+                            <span>Top 2,500 All-Time Entry: 733,000,000</span>
+                        </div>
+                        <p id="statMilestone733Date" class="text-2xl md:text-3xl font-extrabold text-amber-800">---</p>
+                        <p id="statMilestone733Details" class="text-xs text-amber-700 font-medium mt-1"></p>
+                    </div>
+                    <div class="bg-gradient-to-br from-rose-50 to-pink-50 p-6 rounded-xl border border-rose-300 shadow-sm text-center transition hover:shadow-md">
+                        <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                            <span>🚀</span>
+                            <span>Billions Club Target: 1,000,000,000</span>
+                        </div>
+                        <p id="statMilestone1BDate" class="text-2xl md:text-3xl font-extrabold text-rose-800">---</p>
+                        <p id="statMilestone1BDetails" class="text-xs text-rose-700 font-medium mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards - Current Momentum -->
+            <h3 class="text-lg font-semibold mb-4 text-gray-800">Current Momentum (Latest Sample Velocity)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm text-center">
+                    <p class="text-sm text-gray-500 font-medium mb-1">Current Velocity (Streams / Min)</p>
+                    <p id="statRate" class="text-3xl font-bold text-blue-600">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm text-center">
+                    <p class="text-sm text-gray-500 font-medium mb-1">Instant 1-Hour Projection</p>
+                    <p id="statHour" class="text-3xl font-bold text-green-500">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm text-center">
+                    <p class="text-sm text-gray-500 font-medium mb-1">Instant 24-Hour Projection</p>
+                    <p id="statDay" class="text-3xl font-bold text-purple-600">0</p>
+                </div>
+            </div>
+
+            <!-- Stats Cards - Average Momentum -->
+            <h3 class="text-lg font-semibold mb-4 text-gray-800">14-Day Average Momentum (Model Window)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm text-center">
+                    <p class="text-sm text-indigo-800 font-medium mb-1">14D Avg Velocity (Streams / Min)</p>
+                    <p id="statAvgRate" class="text-3xl font-bold text-indigo-700">0</p>
+                </div>
+                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm text-center">
+                    <p class="text-sm text-indigo-800 font-medium mb-1">14D Avg Daily Pace</p>
+                    <p id="statAvgHour" class="text-3xl font-bold text-indigo-600">0</p>
+                </div>
+                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm text-center">
+                    <p class="text-sm text-indigo-800 font-medium mb-1">Next 24h Projection (14D Avg)</p>
+                    <p id="statAvgDay" class="text-3xl font-bold text-indigo-600">0</p>
+                </div>
+            </div>
+
+            <!-- Chart Area -->
+            <div class="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Growth Curve, 21-Day Damped Trend &amp; Milestones</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Scroll/pinch to zoom, use the on-screen Pan arrows (or keyboard arrows) to navigate, or pick a quick range</p>
+                    </div>
+
+                    <!-- Quick Range / Zoom Selector -->
+                    <div class="flex flex-wrap items-center gap-1.5 bg-gray-100 p-1.5 rounded-lg border border-gray-200 text-xs font-medium self-start md:self-auto">
+                        <span class="text-gray-500 px-1 font-semibold">Range:</span>
+                        <button type="button" id="btnZoomForecast" onclick="setChartRange('forecast')" class="px-3 py-1.5 rounded-md transition bg-indigo-600 text-white font-bold shadow-sm hover:bg-indigo-700">
+                            🔍 14D Back + 21D Ahead
+                        </button>
+                        <button type="button" id="btnZoom733m" onclick="setChartRange('733m')" class="px-3 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">
+                            🎯 To 733M
+                        </button>
+                        <button type="button" id="btnZoom1b" onclick="setChartRange('1b')" class="px-3 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">
+                            🚀 To 1B
+                        </button>
+                        <button type="button" id="btnZoomAll" onclick="setChartRange('all')" class="px-3 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">
+                            All
+                        </button>
+                        <button type="button" id="btnPanToggle" onclick="togglePanPad()" title="Show/Hide On-Screen Pan Pad" class="px-2.5 py-1.5 rounded-md transition bg-emerald-600 text-white hover:bg-emerald-700 font-bold shadow-sm">
+                            ✋ Pan
+                        </button>
+                        <button type="button" onclick="resetChartZoom()" title="Reset Zoom" class="px-2.5 py-1.5 rounded-md transition bg-gray-200 text-gray-700 hover:bg-gray-300 font-bold">
+                            🔄 Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 text-xs mb-3 pb-2 border-b border-gray-100">
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Actual Streams</span>
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-purple-600 border-dashed inline-block"></span> Damped Trend Forecast (21D)</span>
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-emerald-600 border-dotted inline-block"></span> Extended Milestone Trajectory</span>
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-amber-500 border-dashed inline-block"></span> 733M Threshold</span>
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-rose-600 border-dashed inline-block"></span> 1B Target</span>
+                </div>
+
+                <div class="w-full h-96 relative">
+                    <canvas id="momentumChart"></canvas>
+
+                    <!-- Floating On-Screen 4-Way Pan Pad & Zoom Controls -->
+                    <div id="panControlsPad" dir="ltr" class="absolute top-3 left-3 z-20 bg-white/90 backdrop-blur-sm border border-gray-200 shadow-lg rounded-xl p-2 select-none flex flex-col items-center gap-1.5">
+                        <div class="grid grid-cols-3 gap-1">
+                            <div></div>
+                            <button type="button"
+                                onmousedown="startContinuousPan(0, 0.18)" onmouseup="stopContinuousPan()" onmouseleave="stopContinuousPan()"
+                                ontouchstart="event.preventDefault(); startContinuousPan(0, 0.18)" ontouchend="stopContinuousPan()"
+                                title="Pan Up (▲)"
+                                class="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-700 font-bold text-sm border border-indigo-200 transition shadow-sm">
+                                ▲
+                            </button>
+                            <div></div>
+
+                            <button type="button"
+                                onmousedown="startContinuousPan(-0.18, 0)" onmouseup="stopContinuousPan()" onmouseleave="stopContinuousPan()"
+                                ontouchstart="event.preventDefault(); startContinuousPan(-0.18, 0)" ontouchend="stopContinuousPan()"
+                                title="Pan Left (◀)"
+                                class="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-700 font-bold text-sm border border-indigo-200 transition shadow-sm">
+                                ◀
+                            </button>
+                            <button type="button"
+                                onclick="resetChartZoom()"
+                                title="Reset View"
+                                class="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-100 hover:bg-gray-300 active:scale-95 text-gray-700 font-bold text-xs border border-gray-200 transition">
+                                ↺
+                            </button>
+                            <button type="button"
+                                onmousedown="startContinuousPan(0.18, 0)" onmouseup="stopContinuousPan()" onmouseleave="stopContinuousPan()"
+                                ontouchstart="event.preventDefault(); startContinuousPan(0.18, 0)" ontouchend="stopContinuousPan()"
+                                title="Pan Right (▶)"
+                                class="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-700 font-bold text-sm border border-indigo-200 transition shadow-sm">
+                                ▶
+                            </button>
+
+                            <div></div>
+                            <button type="button"
+                                onmousedown="startContinuousPan(0, -0.18)" onmouseup="stopContinuousPan()" onmouseleave="stopContinuousPan()"
+                                ontouchstart="event.preventDefault(); startContinuousPan(0, -0.18)" ontouchend="stopContinuousPan()"
+                                title="Pan Down (▼)"
+                                class="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-700 font-bold text-sm border border-indigo-200 transition shadow-sm">
+                                ▼
+                            </button>
+                            <div></div>
+                        </div>
+
+                        <div class="flex items-center gap-1 pt-1 border-t border-gray-200 w-full justify-center">
+                            <button type="button" onclick="zoomChartBy(1.25)" title="Zoom In (+)"
+                                class="flex-1 h-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-indigo-600 hover:text-white active:scale-95 text-gray-800 font-extrabold text-sm border border-gray-200 transition">
+                                +
+                            </button>
+                            <button type="button" onclick="zoomChartBy(0.8)" title="Zoom Out (−)"
+                                class="flex-1 h-7 flex items-center justify-center rounded-md bg-gray-100 hover:bg-indigo-600 hover:text-white active:scale-95 text-gray-800 font-extrabold text-sm border border-gray-200 transition">
+                                −
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Manual Input & Local File Tools -->
+            <details class="bg-gray-50 rounded-xl p-4 mb-8 border border-gray-200">
+                <summary class="cursor-pointer font-semibold text-gray-700 text-sm flex items-center gap-2 select-none">
+                    <span>🛠️ Manual Data Point &amp; Local JSON Tools (Optional)</span>
+                </summary>
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <div class="flex flex-col md:flex-row gap-4 items-end mb-4">
+                        <div class="flex-1 w-full">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Date &amp; Time (with seconds)</label>
+                            <input type="datetime-local" id="timeInput" step="1" class="w-full p-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div class="flex-1 w-full">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Current Total Streams</label>
+                            <input type="number" id="streamsInput" placeholder="e.g. 686929994" class="w-full p-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <button onclick="addCurrentDataPoint()" class="w-full md:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm transition">
+                            Add Sample
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="saveData()" class="px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white text-xs font-medium rounded-lg transition">
+                            💾 Export JSON Backup
+                        </button>
+                        <label class="cursor-pointer px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-medium rounded-lg transition">
+                            📂 Load Local JSON File
+                            <input type="file" id="fileInput" accept=".json" onchange="loadData(event)" class="hidden">
+                        </label>
+                        <button onclick="clearAllData()" class="px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-medium rounded-lg transition ml-auto">
+                            🗑️ Clear View
+                        </button>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Data Table Area -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-700 sticky top-0 z-10 border-b border-gray-200">
+                            <tr>
+                                <th class="p-3.5 font-semibold">Date &amp; Time</th>
+                                <th class="p-3.5 font-semibold">Total Streams</th>
+                                <th class="p-3.5 font-semibold">Delta Streams</th>
+                                <th class="p-3.5 font-semibold">Elapsed Time</th>
+                                <th class="p-3.5 font-semibold">Velocity (Streams/Min)</th>
+                                <th class="p-3.5 font-semibold">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-gray-200">
+                            <!-- Rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const JSON_BASE_DIR = 'release_tracker_json';
+        let tracksCatalog = [];
+        let activeTrackSlug = '';
+        let dataPoints = [];
+        let momentumChart = null;
+        let liveClockInterval = null;
+        let currentRangeMode = 'forecast';
+
+        // =========================================================================
+        // Formatting Helpers
+        // =========================================================================
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('en-US');
+        }
+
+        function formatDateTimeDisplay(isoString) {
+            const d = new Date(isoString);
+            const datePart = d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timePart = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            return `${datePart} ${timePart}`;
+        }
+
+        function formatShortDate(dt) {
+            const d = new Date(dt);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // =========================================================================
+        // Cloud Catalog & Live JSON Fetcher (GitHub Pages)
+        // =========================================================================
+        async function loadTracksCatalog() {
+            const selector = document.getElementById('trackSelector');
+            try {
+                const res = await fetch(`${JSON_BASE_DIR}/tracks_index.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const indexData = await res.json();
+                tracksCatalog = Array.isArray(indexData.tracks) ? indexData.tracks : [];
+
+                if (tracksCatalog.length === 0) {
+                    selector.innerHTML = '<option value="">No tracks available yet</option>';
+                    return;
+                }
+
+                selector.innerHTML = '';
+                for (const t of tracksCatalog) {
+                    const opt = document.createElement('option');
+                    opt.value = t.slug;
+                    opt.textContent = `${t.artist} — ${t.displayName}`;
+                    selector.appendChild(opt);
+                }
+
+                // Respect ?track=<slug> URL parameter if present
+                const urlParams = new URLSearchParams(window.location.search);
+                const requestedSlug = (urlParams.get('track') || '').trim().toLowerCase();
+                const matched = tracksCatalog.find(t => t.slug === requestedSlug);
+                activeTrackSlug = matched ? matched.slug : tracksCatalog[0].slug;
+                selector.value = activeTrackSlug;
+
+                await loadTrackJson(activeTrackSlug, false);
+            } catch (err) {
+                console.warn('Could not fetch tracks_index.json:', err);
+                selector.innerHTML = '<option value="">Offline / Local Mode — Use Load Local JSON</option>';
+                showMessage('errorMessage', 'Could not load cloud track index. You can still load a local JSON file below.');
+            }
+        }
+
+        async function loadTrackJson(slug, showToast = true) {
+            if (!slug) return;
+            const icon = document.getElementById('refreshIcon');
+            if (icon) icon.classList.add('spinning-icon');
+
+            try {
+                const res = await fetch(`${JSON_BASE_DIR}/${slug}.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const parsed = await res.json();
+                if (!Array.isArray(parsed)) throw new Error('Invalid JSON array');
+
+                dataPoints = parsed;
+                dataPoints.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+                recalculateDeltas();
+                currentRangeMode = 'forecast';
+                updateZoomButtonStyles('forecast');
+                updateUI();
+                updateLiveHeaderBar(slug);
+
+                // Update URL cleanly without reload
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('track', slug);
+                    window.history.replaceState({}, '', url.toString());
+                } catch (_) {}
+
+                if (showToast) {
+                    const meta = tracksCatalog.find(t => t.slug === slug);
+                    const label = meta ? `${meta.artist} — ${meta.displayName}` : slug;
+                    showMessage('successMessage', `Synced ${dataPoints.length} live data points for ${label}!`);
+                }
+            } catch (err) {
+                showMessage('errorMessage', `Failed to load ${slug}.json: ${err.message}`);
+            } finally {
+                setTimeout(() => {
+                    if (icon) icon.classList.remove('spinning-icon');
+                }, 300);
+            }
+        }
+
+        function updateLiveHeaderBar(slug) {
+            const meta = tracksCatalog.find(t => t.slug === slug);
+            const titleEl = document.getElementById('liveTrackTitle');
+            const ptsEl = document.getElementById('livePointsBadge');
+            const updEl = document.getElementById('liveLastUpdate');
+            const totEl = document.getElementById('liveTotalBadge');
+
+            if (titleEl) titleEl.textContent = meta ? `${meta.artist} — ${meta.displayName}` : (slug || 'Custom Local File');
+            if (ptsEl) ptsEl.textContent = `${dataPoints.length} samples`;
+
+            if (dataPoints.length > 0) {
+                const last = dataPoints[dataPoints.length - 1];
+                if (updEl) updEl.textContent = `Last update: ${formatDateTimeDisplay(last.datetime)}`;
+                if (totEl) totEl.textContent = `Total: ${formatNumber(last.streams)} streams`;
+            } else {
+                if (updEl) updEl.textContent = 'Last update: —';
+                if (totEl) totEl.textContent = '';
+            }
+        }
+
+        function onTrackSelected() {
+            const selector = document.getElementById('trackSelector');
+            if (selector && selector.value) {
+                activeTrackSlug = selector.value;
+                loadTrackJson(activeTrackSlug, true);
+            }
+        }
+
+        function refreshCurrentTrack() {
+            if (activeTrackSlug) {
+                loadTrackJson(activeTrackSlug, true);
+            } else {
+                loadTracksCatalog();
+            }
+        }
+
+        // =========================================================================
+        // Holt's Damped Trend Model on Daily Velocity (14-Day Lookback Window)
+        // Supports both hourly launch samples and daily catalog samples
+        // =========================================================================
+        function fitDampedTrendModel(points) {
+            if (!points || points.length < 2) return null;
+
+            const sorted = [...points].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+            const lastPoint = sorted[sorted.length - 1];
+            const lastTimeMs = new Date(lastPoint.datetime).getTime();
+            const lastTotal = lastPoint.streams;
+
+            const LOOKBACK_DAYS = 14;
+            const windowStartMs = lastTimeMs - LOOKBACK_DAYS * 24 * 3600 * 1000;
+
+            const dailyRates = [];
+            const firstTimeMs = new Date(sorted[0].datetime).getTime();
+            const effectiveStartMs = Math.max(firstTimeMs, windowStartMs);
+            const spanDays = (lastTimeMs - effectiveStartMs) / (24 * 3600 * 1000);
+
+            if (spanDays < 0.05) return null;
+
+            function interpolateStreamsAt(targetMs) {
+                if (targetMs <= firstTimeMs) return sorted[0].streams;
+                if (targetMs >= lastTimeMs) return lastTotal;
+                for (let i = 1; i < sorted.length; i++) {
+                    const t0 = new Date(sorted[i - 1].datetime).getTime();
+                    const t1 = new Date(sorted[i].datetime).getTime();
+                    if (targetMs >= t0 && targetMs <= t1) {
+                        if (t1 === t0) return sorted[i].streams;
+                        const frac = (targetMs - t0) / (t1 - t0);
+                        return sorted[i - 1].streams + frac * (sorted[i].streams - sorted[i - 1].streams);
+                    }
+                }
+                return lastTotal;
+            }
+
+            const numFullDays = Math.floor(spanDays);
+            if (numFullDays >= 2) {
+                for (let d = numFullDays; d >= 1; d--) {
+                    const tPrev = lastTimeMs - d * 24 * 3600 * 1000;
+                    const tCurr = lastTimeMs - (d - 1) * 24 * 3600 * 1000;
+                    const rate = interpolateStreamsAt(tCurr) - interpolateStreamsAt(tPrev);
+                    if (rate > 0) dailyRates.push(rate);
+                }
+            } else {
+                for (let i = 1; i < sorted.length; i++) {
+                    const t0 = new Date(sorted[i - 1].datetime).getTime();
+                    const t1 = new Date(sorted[i].datetime).getTime();
+                    if (t1 >= effectiveStartMs && t1 > t0) {
+                        const dtDays = (t1 - t0) / (24 * 3600 * 1000);
+                        const rate = (sorted[i].streams - sorted[i - 1].streams) / dtDays;
+                        if (rate > 0) dailyRates.push(rate);
+                    }
+                }
+            }
+
+            if (dailyRates.length === 0) return null;
+
+            const windowAvgDailyRate = (lastTotal - interpolateStreamsAt(effectiveStartMs)) / spanDays;
+
+            let bestParams = { alpha: 0.4, beta: 0.1, phi: 0.92, l: dailyRates[dailyRates.length - 1], b: 0 };
+            let bestSSE = Infinity;
+
+            if (dailyRates.length >= 3) {
+                const alphas = [0.2, 0.35, 0.5, 0.7, 0.85];
+                const betas = [0.05, 0.15, 0.3];
+                const phis = [0.80, 0.88, 0.93, 0.96, 0.985];
+
+                for (const alpha of alphas) {
+                    for (const beta of betas) {
+                        for (const phi of phis) {
+                            let l = dailyRates[0];
+                            let b = (dailyRates[1] - dailyRates[0]) * 0.5;
+                            let sse = 0;
+
+                            for (let t = 1; t < dailyRates.length; t++) {
+                                const pred = l + phi * b;
+                                const err = dailyRates[t] - pred;
+                                sse += err * err;
+
+                                const prevL = l;
+                                l = alpha * dailyRates[t] + (1 - alpha) * (l + phi * b);
+                                b = beta * (l - prevL) + (1 - beta) * phi * b;
+                            }
+
+                            if (sse < bestSSE) {
+                                bestSSE = sse;
+                                bestParams = { alpha, beta, phi, l, b };
+                            }
+                        }
+                    }
+                }
+            } else {
+                bestParams = {
+                    alpha: 0.5,
+                    beta: 0.1,
+                    phi: 0.95,
+                    l: dailyRates[dailyRates.length - 1],
+                    b: dailyRates.length === 2 ? (dailyRates[1] - dailyRates[0]) * 0.3 : 0
+                };
+            }
+
+            const { alpha, beta, phi, l, b } = bestParams;
+
+            function predictDailyRateAtDay(h) {
+                let phiSum = 0;
+                for (let i = 1; i <= h; i++) {
+                    phiSum += Math.pow(phi, i);
+                }
+                const rate = l + b * phiSum;
+                return Math.max(l * 0.35, rate);
+            }
+
+            function predictStreamsAtDays(daysAhead) {
+                if (daysAhead <= 0) return lastTotal;
+                const wholeDays = Math.floor(daysAhead);
+                const fracDay = daysAhead - wholeDays;
+                let cumulativeAdded = 0;
+
+                for (let d = 1; d <= wholeDays; d++) {
+                    cumulativeAdded += predictDailyRateAtDay(d);
+                }
+                if (fracDay > 0) {
+                    cumulativeAdded += predictDailyRateAtDay(wholeDays + 1) * fracDay;
+                }
+                return Math.round(lastTotal + cumulativeAdded);
+            }
+
+            function estimateMilestone(targetStreams) {
+                if (lastTotal >= targetStreams) {
+                    return { reached: true, days: 0, date: new Date(lastTimeMs), remaining: 0 };
+                }
+                let acc = lastTotal;
+                let day = 0;
+                const MAX_DAYS = 1500;
+                while (acc < targetStreams && day < MAX_DAYS) {
+                    day += 1;
+                    const dayRate = predictDailyRateAtDay(day);
+                    if (acc + dayRate >= targetStreams) {
+                        const frac = (targetStreams - acc) / dayRate;
+                        const exactDays = (day - 1) + frac;
+                        const estDate = new Date(lastTimeMs + exactDays * 24 * 3600 * 1000);
+                        return {
+                            reached: false,
+                            days: exactDays,
+                            date: estDate,
+                            remaining: targetStreams - lastTotal
+                        };
+                    }
+                    acc += dayRate;
+                }
+                return null;
+            }
+
+            const milestone733 = estimateMilestone(733_000_000);
+            const milestone1B = estimateMilestone(1_000_000_000);
+
+            return {
+                alpha, beta, phi, level: l, trend: b,
+                windowAvgDailyRate,
+                pred7d: predictStreamsAtDays(7),
+                pred14d: predictStreamsAtDays(14),
+                pred21d: predictStreamsAtDays(21),
+                predictStreamsAtDays,
+                predictDailyRateAtDay,
+                milestone733,
+                milestone1B
+            };
+        }
+
+        // =========================================================================
+        // Manual Data Point & Table Operations
+        // =========================================================================
+        function addCurrentDataPoint() {
+            const streamsInput = parseInt(document.getElementById('streamsInput').value);
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.classList.add('hidden');
+
+            if (isNaN(streamsInput)) {
+                showMessage('errorMessage', 'Please enter a valid stream count.');
+                return;
+            }
+
+            const datetimeInput = document.getElementById('timeInput').value;
+            if (!datetimeInput) {
+                showMessage('errorMessage', 'Please select a valid date & time.');
+                return;
+            }
+
+            const existingIndex = dataPoints.findIndex(p => p.datetime === datetimeInput);
+            if (existingIndex !== -1) {
+                dataPoints[existingIndex].streams = streamsInput;
+            } else {
+                dataPoints.push({
+                    datetime: datetimeInput,
+                    streams: streamsInput,
+                    deltaStreams: 0,
+                    deltaMins: 0,
+                    ratePerMin: 0
+                });
+            }
+
+            dataPoints.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+            recalculateDeltas();
+
+            const invalidPoint = dataPoints.find((p, index) => index > 0 && p.deltaStreams < 0);
+            if (invalidPoint) {
+                dataPoints = dataPoints.filter(p => p.datetime !== datetimeInput);
+                recalculateDeltas();
+                showMessage('errorMessage', 'Error: An earlier sample cannot have higher streams than a later sample.');
+                return;
+            }
+
+            document.getElementById('streamsInput').value = '';
+            updateUI();
+            updateLiveHeaderBar(activeTrackSlug);
+            showMessage('successMessage', 'Data point added and Damped Trend model updated!');
+        }
+
+        function removeDataPoint(datetimeToRemove) {
+            dataPoints = dataPoints.filter(p => p.datetime !== datetimeToRemove);
+            recalculateDeltas();
+            updateUI();
+            updateLiveHeaderBar(activeTrackSlug);
+        }
+
+        function clearAllData() {
+            if (dataPoints.length === 0) return;
+            dataPoints = [];
+            updateUI();
+            updateLiveHeaderBar('');
+            showMessage('successMessage', 'Cleared current view.');
+        }
+
+        function recalculateDeltas() {
+            if (!dataPoints || dataPoints.length === 0) return;
+
+            dataPoints[0].deltaStreams = 0;
+            dataPoints[0].deltaMins = 0;
+            dataPoints[0].ratePerMin = 0;
+
+            for (let i = 1; i < dataPoints.length; i++) {
+                const currentMs = new Date(dataPoints[i].datetime).getTime();
+                const prevMs = new Date(dataPoints[i - 1].datetime).getTime();
+
+                const deltaMins = (currentMs - prevMs) / (1000 * 60);
+                const deltaStreams = dataPoints[i].streams - dataPoints[i - 1].streams;
+                const ratePerMin = deltaMins > 0 ? (deltaStreams / deltaMins) : 0;
+
+                dataPoints[i].deltaStreams = deltaStreams;
+                dataPoints[i].deltaMins = parseFloat(deltaMins.toFixed(1));
+                dataPoints[i].ratePerMin = Math.round(ratePerMin);
+            }
+        }
+
+        function updateStatsAndTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            let lastRate = 0;
+            let lastStreams = 0;
+
+            for (let i = dataPoints.length - 1; i >= 0; i--) {
+                const point = dataPoints[i];
+                if (i === dataPoints.length - 1) {
+                    lastRate = point.ratePerMin;
+                    lastStreams = point.streams;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 transition';
+                tr.innerHTML = `
+                    <td class="p-3.5 whitespace-nowrap text-gray-700 font-mono text-xs">${formatDateTimeDisplay(point.datetime)}</td>
+                    <td class="p-3.5 font-bold text-gray-900">${formatNumber(point.streams)}</td>
+                    <td class="p-3.5 text-green-600 font-semibold">${point.deltaStreams > 0 ? '+' + formatNumber(point.deltaStreams) : '-'}</td>
+                    <td class="p-3.5 text-gray-500">${point.deltaMins > 0 ? point.deltaMins + ' min' : '-'}</td>
+                    <td class="p-3.5 text-blue-600 font-bold">${point.ratePerMin > 0 ? formatNumber(point.ratePerMin) : '-'}</td>
+                    <td class="p-3.5">
+                        <button onclick="removeDataPoint('${point.datetime}')" class="text-red-500 hover:text-red-700 font-medium text-xs bg-red-50 px-2 py-1 rounded">Remove</button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            }
+
+            const dampedModel = fitDampedTrendModel(dataPoints);
+            if (dampedModel) {
+                document.getElementById('statDamped7').innerText = formatNumber(dampedModel.pred7d);
+                document.getElementById('statDamped14').innerText = formatNumber(dampedModel.pred14d);
+                document.getElementById('statDamped21').innerText = formatNumber(dampedModel.pred21d);
+
+                document.getElementById('statDamped7Delta').innerText = `Projected gain: +${formatNumber(dampedModel.pred7d - lastStreams)}`;
+                document.getElementById('statDamped14Delta').innerText = `Projected gain: +${formatNumber(dampedModel.pred14d - lastStreams)}`;
+                document.getElementById('statDamped21Delta').innerText = `Projected gain: +${formatNumber(dampedModel.pred21d - lastStreams)}`;
+
+                const badge = document.getElementById('modelParamsBadge');
+                if (badge) {
+                    badge.innerText = `Level: ${formatNumber(dampedModel.level)}/d | Trend: ${dampedModel.trend >= 0 ? '+' : ''}${formatNumber(dampedModel.trend)}/d | φ: ${dampedModel.phi}`;
+                }
+
+                // 733M Milestone
+                if (dampedModel.milestone733) {
+                    const m733 = dampedModel.milestone733;
+                    if (m733.reached) {
+                        document.getElementById('statMilestone733Date').innerText = 'Milestone Reached! 🎉';
+                        document.getElementById('statMilestone733Details').innerText = 'Track has already surpassed 733M streams';
+                    } else {
+                        document.getElementById('statMilestone733Date').innerText = formatShortDate(m733.date);
+                        document.getElementById('statMilestone733Details').innerText = `In ~${m733.days.toFixed(1)} days (${formatNumber(m733.remaining)} streams remaining)`;
+                    }
+                } else {
+                    document.getElementById('statMilestone733Date').innerText = 'Long-Term Horizon';
+                    document.getElementById('statMilestone733Details').innerText = '> 4 years at current pace';
+                }
+
+                // 1B Milestone
+                if (dampedModel.milestone1B) {
+                    const m1b = dampedModel.milestone1B;
+                    if (m1b.reached) {
+                        document.getElementById('statMilestone1BDate').innerText = 'Billions Club! 🏆';
+                        document.getElementById('statMilestone1BDetails').innerText = 'Track has already surpassed 1 Billion streams';
+                    } else {
+                        document.getElementById('statMilestone1BDate').innerText = formatShortDate(m1b.date);
+                        document.getElementById('statMilestone1BDetails').innerText = `In ~${m1b.days.toFixed(1)} days (${formatNumber(m1b.remaining)} streams remaining)`;
+                    }
+                } else {
+                    document.getElementById('statMilestone1BDate').innerText = 'Long-Term Horizon';
+                    document.getElementById('statMilestone1BDetails').innerText = '> 4 years at current pace';
+                }
+
+                const avg14Daily = dampedModel.windowAvgDailyRate;
+                document.getElementById('statAvgRate').innerText = formatNumber(Math.round(avg14Daily / 1440));
+                document.getElementById('statAvgHour').innerText = formatNumber(Math.round(avg14Daily));
+                document.getElementById('statAvgDay').innerText = formatNumber(Math.round(lastStreams + avg14Daily));
+            } else {
+                document.getElementById('statDamped7').innerText = '---';
+                document.getElementById('statDamped14').innerText = '---';
+                document.getElementById('statDamped21').innerText = '---';
+                document.getElementById('statDamped7Delta').innerText = 'Requires at least 2 samples';
+                document.getElementById('statDamped14Delta').innerText = '';
+                document.getElementById('statDamped21Delta').innerText = '';
+                document.getElementById('statMilestone733Date').innerText = '---';
+                document.getElementById('statMilestone733Details').innerText = '';
+                document.getElementById('statMilestone1BDate').innerText = '---';
+                document.getElementById('statMilestone1BDetails').innerText = '';
+                document.getElementById('statAvgRate').innerText = '0';
+                document.getElementById('statAvgHour').innerText = '---';
+                document.getElementById('statAvgDay').innerText = '---';
+                const badge = document.getElementById('modelParamsBadge');
+                if (badge) badge.innerText = 'Waiting for data...';
+            }
+
+            document.getElementById('statRate').innerText = formatNumber(lastRate);
+            if (dataPoints.length >= 2 && lastRate > 0) {
+                document.getElementById('statHour').innerText = formatNumber(lastStreams + lastRate * 60);
+                document.getElementById('statDay').innerText = formatNumber(lastStreams + lastRate * 60 * 24);
+            } else {
+                document.getElementById('statHour').innerText = '---';
+                document.getElementById('statDay').innerText = '---';
+            }
+        }
+
+        // =========================================================================
+        // Chart Rendering
+        // =========================================================================
+        function updateChart() {
+            const ctx = document.getElementById('momentumChart').getContext('2d');
+            if (momentumChart) {
+                momentumChart.destroy();
+            }
+
+            if (!dataPoints || dataPoints.length === 0) return;
+
+            const chartData = dataPoints.map(p => ({ x: new Date(p.datetime), y: p.streams }));
+
+            const forecast21dCurve = [];
+            const extendedMilestoneCurve = [];
+            const milestonePoints = [];
+            const line733M = [];
+            const line1B = [];
+
+            const dampedModel = fitDampedTrendModel(dataPoints);
+            if (dampedModel) {
+                const firstTimeMs = new Date(dataPoints[0].datetime).getTime();
+                const lastPoint = dataPoints[dataPoints.length - 1];
+                const lastTimeMs = new Date(lastPoint.datetime).getTime();
+
+                for (let d = 0; d <= 21; d += 1) {
+                    const targetMs = lastTimeMs + d * 24 * 3600 * 1000;
+                    forecast21dCurve.push({ x: new Date(targetMs), y: dampedModel.predictStreamsAtDays(d) });
+                }
+
+                const maxDaysNeeded = dampedModel.milestone1B && !dampedModel.milestone1B.reached
+                    ? Math.ceil(dampedModel.milestone1B.days) + 3
+                    : (dampedModel.milestone733 && !dampedModel.milestone733.reached ? Math.ceil(dampedModel.milestone733.days) + 3 : 21);
+
+                if (maxDaysNeeded > 21) {
+                    const step = Math.max(1, Math.floor((maxDaysNeeded - 21) / 60));
+                    for (let d = 21; d <= maxDaysNeeded; d += step) {
+                        const targetMs = lastTimeMs + d * 24 * 3600 * 1000;
+                        extendedMilestoneCurve.push({ x: new Date(targetMs), y: dampedModel.predictStreamsAtDays(d) });
+                    }
+                    if ((maxDaysNeeded - 21) % step !== 0) {
+                        extendedMilestoneCurve.push({
+                            x: new Date(lastTimeMs + maxDaysNeeded * 24 * 3600 * 1000),
+                            y: dampedModel.predictStreamsAtDays(maxDaysNeeded)
+                        });
+                    }
+                }
+
+                const pred21Val = dampedModel.predictStreamsAtDays(21);
+                milestonePoints.push({
+                    x: new Date(lastTimeMs + 21 * 24 * 3600 * 1000),
+                    y: pred21Val,
+                    customLabel: `+21D: ${formatNumber(pred21Val)}`,
+                    pointColor: '#9333ea'
+                });
+
+                if (dampedModel.milestone733 && !dampedModel.milestone733.reached) {
+                    milestonePoints.push({
+                        x: dampedModel.milestone733.date,
+                        y: 733_000_000,
+                        customLabel: `733M (${formatShortDate(dampedModel.milestone733.date)})`,
+                        pointColor: '#d97706'
+                    });
+                }
+
+                if (dampedModel.milestone1B && !dampedModel.milestone1B.reached) {
+                    milestonePoints.push({
+                        x: dampedModel.milestone1B.date,
+                        y: 1_000_000_000,
+                        customLabel: `1B (${formatShortDate(dampedModel.milestone1B.date)})`,
+                        pointColor: '#e11d48'
+                    });
+                }
+
+                const chartMaxMs = lastTimeMs + maxDaysNeeded * 24 * 3600 * 1000;
+                line733M.push({ x: new Date(firstTimeMs), y: 733_000_000 });
+                line733M.push({ x: new Date(chartMaxMs), y: 733_000_000 });
+
+                line1B.push({ x: new Date(firstTimeMs), y: 1_000_000_000 });
+                line1B.push({ x: new Date(chartMaxMs), y: 1_000_000_000 });
+            }
+
+            Chart.register(ChartDataLabels);
+
+            momentumChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Actual Cumulative Streams',
+                            data: chartData,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#ef4444',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1.5,
+                            pointRadius: chartData.length > 100 ? 2.5 : 4.5,
+                            pointHoverRadius: 7,
+                            fill: true,
+                            tension: 0.25,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: 'Damped Trend Forecast (21D)',
+                            data: forecast21dCurve,
+                            borderColor: '#9333ea',
+                            borderWidth: 3,
+                            borderDash: [8, 5],
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.2,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: 'Extended Milestone Trajectory',
+                            data: extendedMilestoneCurve,
+                            borderColor: '#059669',
+                            borderWidth: 2.5,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.2,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: 'Milestones (+21D / 733M / 1B)',
+                            data: milestonePoints,
+                            type: 'scatter',
+                            backgroundColor: ctx => ctx.raw && ctx.raw.pointColor ? ctx.raw.pointColor : '#9333ea',
+                            borderColor: '#ffffff',
+                            borderWidth: 2.5,
+                            pointRadius: 8,
+                            pointHoverRadius: 11,
+                            pointStyle: 'circle',
+                            datalabels: {
+                                display: true,
+                                align: 'top',
+                                offset: 8,
+                                formatter: value => value.customLabel || formatNumber(value.y),
+                                color: '#1f2937',
+                                backgroundColor: 'rgba(255, 255, 255, 0.88)',
+                                borderRadius: 4,
+                                padding: 3,
+                                font: { family: 'Inter', weight: '800', size: 11 }
+                            }
+                        },
+                        {
+                            label: 'Top 2,500 Threshold (733M)',
+                            data: line733M,
+                            borderColor: '#f59e0b',
+                            borderWidth: 1.8,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            fill: false,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: 'Billions Club (1B)',
+                            data: line1B,
+                            borderColor: '#e11d48',
+                            borderWidth: 1.8,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            fill: false,
+                            datalabels: { display: false }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 35, bottom: 10, right: 20 } },
+                    interaction: { mode: 'nearest', intersect: false },
+                    plugins: {
+                        zoom: {
+                            pan: { enabled: true, mode: 'xy', threshold: 10 },
+                            zoom: {
+                                wheel: { enabled: true, speed: 0.1 },
+                                pinch: { enabled: true },
+                                drag: {
+                                    enabled: true,
+                                    backgroundColor: 'rgba(99, 102, 241, 0.18)',
+                                    borderColor: '#6366f1',
+                                    borderWidth: 1.5,
+                                    modifierKey: 'shift'
+                                },
+                                mode: 'xy',
+                                onZoomComplete: () => updateZoomButtonStyles(null)
+                            }
+                        },
+                        legend: {
+                            display: true,
+                            labels: { font: { family: 'Inter', size: 12 }, usePointStyle: true, padding: 14 }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(17, 24, 39, 0.92)',
+                            titleFont: { family: 'Inter', size: 13 },
+                            bodyFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            padding: 12,
+                            callbacks: {
+                                label: context => {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    if (context.parsed.y !== null) label += formatNumber(context.parsed.y);
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                tooltipFormat: 'MMM dd, yyyy HH:mm',
+                                displayFormats: {
+                                    minute: 'HH:mm',
+                                    hour: 'dd/MM HH:mm',
+                                    day: 'MMM dd',
+                                    month: 'MMM yyyy'
+                                }
+                            },
+                            title: { display: true, text: 'Timeline', font: { family: 'Inter', weight: 'bold' } },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Cumulative Streams', font: { family: 'Inter', weight: 'bold' } },
+                            grid: { color: '#f3f4f6' }
+                        }
+                    }
+                }
+            });
+
+            if (currentRangeMode && currentRangeMode !== 'all') {
+                applyCurrentRange();
+            }
+        }
+
+        // =========================================================================
+        // Zoom, Range & 4-Way Pan Controls
+        // =========================================================================
+        function setChartRange(mode) {
+            if (!momentumChart || !dataPoints || dataPoints.length === 0) return;
+            currentRangeMode = mode;
+            updateZoomButtonStyles(mode);
+            applyCurrentRange();
+        }
+
+        function applyCurrentRange() {
+            if (!momentumChart || !dataPoints || dataPoints.length === 0) return;
+            if (currentRangeMode === 'all') {
+                momentumChart.resetZoom();
+                return;
+            }
+
+            const dampedModel = fitDampedTrendModel(dataPoints);
+            const sorted = [...dataPoints].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+            const firstTimeMs = new Date(sorted[0].datetime).getTime();
+            const lastTimeMs = new Date(sorted[sorted.length - 1].datetime).getTime();
+
+            let minMs = Math.max(firstTimeMs, lastTimeMs - 14 * 24 * 3600 * 1000);
+            let maxMs = lastTimeMs + 22 * 24 * 3600 * 1000;
+
+            // Compute sensible Y bounds for the visible window
+            const windowPts = sorted.filter(p => new Date(p.datetime).getTime() >= minMs);
+            const baseMinY = windowPts.length > 0 ? windowPts[0].streams * 0.96 : sorted[0].streams * 0.96;
+            let minY = Math.max(0, baseMinY);
+            let maxY = dampedModel ? dampedModel.pred21d * 1.04 : sorted[sorted.length - 1].streams * 1.1;
+
+            if (currentRangeMode === '733m' && dampedModel && dampedModel.milestone733 && !dampedModel.milestone733.reached) {
+                maxMs = dampedModel.milestone733.date.getTime() + 4 * 24 * 3600 * 1000;
+                maxY = 755_000_000;
+            } else if (currentRangeMode === '1b' && dampedModel && dampedModel.milestone1B && !dampedModel.milestone1B.reached) {
+                maxMs = dampedModel.milestone1B.date.getTime() + 7 * 24 * 3600 * 1000;
+                maxY = 1_030_000_000;
+            }
+
+            momentumChart.zoomScale('x', { min: minMs, max: maxMs }, 'default');
+            momentumChart.zoomScale('y', { min: minY, max: maxY }, 'default');
+        }
+
+        function resetChartZoom() {
+            if (momentumChart) {
+                momentumChart.resetZoom();
+                currentRangeMode = 'all';
+                updateZoomButtonStyles('all');
+            }
+        }
+
+        let panHoldTimer = null;
+        let panHoldInterval = null;
+        let isPanPadVisible = true;
+
+        function panChart(dxRatio, dyRatio) {
+            if (!momentumChart || !momentumChart.scales || !momentumChart.scales.x || !momentumChart.scales.y) return;
+
+            const xScale = momentumChart.scales.x;
+            const yScale = momentumChart.scales.y;
+            const xSpan = xScale.max - xScale.min;
+            const ySpan = yScale.max - yScale.min;
+
+            if (dxRatio !== 0 && xSpan > 0) {
+                const shiftX = xSpan * dxRatio;
+                momentumChart.zoomScale('x', { min: xScale.min + shiftX, max: xScale.max + shiftX }, 'none');
+            }
+            if (dyRatio !== 0 && ySpan > 0) {
+                const shiftY = ySpan * dyRatio;
+                momentumChart.zoomScale('y', { min: yScale.min + shiftY, max: yScale.max + shiftY }, 'none');
+            }
+            updateZoomButtonStyles(null);
+        }
+
+        function startContinuousPan(dxRatio, dyRatio) {
+            stopContinuousPan();
+            panChart(dxRatio, dyRatio);
+            panHoldTimer = setTimeout(() => {
+                panHoldInterval = setInterval(() => panChart(dxRatio * 0.65, dyRatio * 0.65), 85);
+            }, 260);
+        }
+
+        function stopContinuousPan() {
+            if (panHoldTimer) { clearTimeout(panHoldTimer); panHoldTimer = null; }
+            if (panHoldInterval) { clearInterval(panHoldInterval); panHoldInterval = null; }
+        }
+
+        function zoomChartBy(factor) {
+            if (!momentumChart) return;
+            momentumChart.zoom(factor);
+            updateZoomButtonStyles(null);
+        }
+
+        function togglePanPad() {
+            isPanPadVisible = !isPanPadVisible;
+            const pad = document.getElementById('panControlsPad');
+            const btn = document.getElementById('btnPanToggle');
+            if (pad) pad.classList.toggle('hidden', !isPanPadVisible);
+            if (btn) {
+                btn.className = isPanPadVisible
+                    ? 'px-2.5 py-1.5 rounded-md transition bg-emerald-600 text-white hover:bg-emerald-700 font-bold shadow-sm'
+                    : 'px-2.5 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 font-bold';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isPanPadVisible || !momentumChart) return;
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            if (e.key === 'ArrowRight') { e.preventDefault(); panChart(0.15, 0); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); panChart(-0.15, 0); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); panChart(0, 0.15); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); panChart(0, -0.15); }
+        });
+
+        function updateZoomButtonStyles(activeMode) {
+            const buttons = {
+                'forecast': document.getElementById('btnZoomForecast'),
+                '733m': document.getElementById('btnZoom733m'),
+                '1b': document.getElementById('btnZoom1b'),
+                'all': document.getElementById('btnZoomAll')
+            };
+
+            for (const [key, btn] of Object.entries(buttons)) {
+                if (!btn) continue;
+                if (key === activeMode) {
+                    btn.className = 'px-3 py-1.5 rounded-md transition bg-indigo-600 text-white font-bold shadow-sm hover:bg-indigo-700';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200';
+                }
+            }
+        }
+
+        // =========================================================================
+        // Local JSON Export / Import Helpers
+        // =========================================================================
+        async function saveData() {
+            if (!dataPoints || dataPoints.length === 0) {
+                showMessage('errorMessage', 'No data to export.');
+                return;
+            }
+            const dataStr = JSON.stringify(dataPoints, null, 2);
+            const defaultFileName = `${activeTrackSlug || 'streams_backup'}_${new Date().toISOString().slice(0, 10)}.json`;
+            try {
+                if (window.showSaveFilePicker) {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: defaultFileName,
+                        types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(dataStr);
+                    await writable.close();
+                    showMessage('successMessage', `Exported ${defaultFileName} successfully!`);
+                    return;
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = defaultFileName;
+            a.click();
+            URL.revokeObjectURL(url);
+            showMessage('successMessage', `Downloaded ${defaultFileName}!`);
+        }
+
+        function loadData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        dataPoints = parsed.map(p => {
+                            if (p.time && !p.datetime) {
+                                const todayDate = new Date().toISOString().split('T')[0];
+                                return { ...p, datetime: `${todayDate}T${p.time}:00` };
+                            }
+                            return p;
+                        });
+                        dataPoints.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+                        recalculateDeltas();
+                        activeTrackSlug = '';
+                        updateUI();
+                        updateLiveHeaderBar(file.name);
+                        showMessage('successMessage', `Loaded ${dataPoints.length} data points from ${file.name}!`);
+                    } else {
+                        showMessage('errorMessage', 'Invalid JSON file: expected an array of data points.');
+                    }
+                } catch (error) {
+                    showMessage('errorMessage', 'Error reading JSON file: ' + error.message);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function updateUI() {
+            updateStatsAndTable();
+            updateChart();
+        }
+
+        function showMessage(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.innerText = message;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3500);
+        }
+
+        function setCurrentTimeInput() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const val = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            const el = document.getElementById('timeInput');
+            if (el) el.value = val;
+        }
+
+        function startLiveTimeUpdate() {
+            if (liveClockInterval) clearInterval(liveClockInterval);
+            liveClockInterval = setInterval(setCurrentTimeInput, 1000);
+        }
+
+        function stopLiveTimeUpdate() {
+            if (liveClockInterval) clearInterval(liveClockInterval);
+        }
+
+        document.getElementById('timeInput').addEventListener('focus', stopLiveTimeUpdate);
+        document.getElementById('timeInput').addEventListener('blur', startLiveTimeUpdate);
+
+        window.onload = () => {
+            setCurrentTimeInput();
+            startLiveTimeUpdate();
+            loadTracksCatalog();
+        };
+    </script>
+</body>
+</html>
