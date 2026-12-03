@@ -217,11 +217,26 @@
                 overflow: hidden;
             }
 
+            .playing-status-row {
+                gap: 6px;
+            }
+
             .playing-status-pill {
                 font-size: 10px;
                 padding: 2px 7px;
                 gap: 4px;
                 margin: 0;
+            }
+
+            .refresh-now-btn {
+                font-size: 10px;
+                padding: 2px 7px;
+                gap: 4px;
+            }
+
+            .refresh-now-btn svg {
+                width: 11px;
+                height: 11px;
             }
 
             .eq-bar {
@@ -358,6 +373,15 @@
             text-align: left;
         }
 
+        .playing-status-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+            direction: ltr;
+            width: fit-content;
+        }
+
         .playing-status-pill {
             display: inline-flex;
             align-items: center;
@@ -371,6 +395,55 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             width: fit-content;
+        }
+
+        .refresh-now-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .refresh-now-btn:hover {
+            background: rgba(29, 185, 84, 0.18);
+            border-color: rgba(29, 185, 84, 0.5);
+            color: #ffffff;
+        }
+
+        .refresh-now-btn:active {
+            transform: scale(0.95);
+        }
+
+        .refresh-now-btn svg {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+        }
+
+        .refresh-now-btn.spinning {
+            color: var(--accent-green);
+            border-color: rgba(29, 185, 84, 0.55);
+            background: rgba(29, 185, 84, 0.16);
+        }
+
+        .refresh-now-btn.spinning svg {
+            animation: spinRefresh 0.65s linear infinite;
+        }
+
+        @keyframes spinRefresh {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         .track-title {
@@ -786,13 +859,22 @@
             </div>
 
             <div class="track-details">
-                <div id="playingBadge" class="playing-status-pill">
-                    <div class="eq-bars">
-                        <div class="eq-bar"></div>
-                        <div class="eq-bar"></div>
-                        <div class="eq-bar"></div>
+                <div class="playing-status-row">
+                    <div id="playingBadge" class="playing-status-pill">
+                        <div class="eq-bars">
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                            <div class="eq-bar"></div>
+                        </div>
+                        <span id="playingStatusText">Disconnected</span>
                     </div>
-                    <span id="playingStatusText">Disconnected</span>
+                    <button id="refreshNowPlayingBtn" class="refresh-now-btn" type="button" onclick="manualRefreshPlayback()" title="רענן את השיר המתנגן עכשיו" aria-label="Refresh Now Playing">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                            <polyline points="21 3 21 9 15 9"/>
+                        </svg>
+                        <span>Refresh</span>
+                    </button>
                 </div>
 
                 <h1 id="trackTitle" class="track-title">Waiting for playback...</h1>
@@ -1291,6 +1373,27 @@
         function scheduleNextPoll(delayMs) {
             clearTimeout(pollingTimer);
             pollingTimer = setTimeout(fetchCurrentlyPlaying, delayMs);
+        }
+
+        let isManualRefreshing = false;
+        async function manualRefreshPlayback() {
+            if (isManualRefreshing) return;
+            const btn = document.getElementById('refreshNowPlayingBtn');
+            isManualRefreshing = true;
+            if (btn) btn.classList.add('spinning');
+            const startedAt = Date.now();
+
+            try {
+                clearTimeout(pollingTimer);
+                await fetchCurrentlyPlaying();
+            } finally {
+                const elapsed = Date.now() - startedAt;
+                const remainingSpin = Math.max(0, 350 - elapsed);
+                setTimeout(() => {
+                    if (btn) btn.classList.remove('spinning');
+                    isManualRefreshing = false;
+                }, remainingSpin);
+            }
         }
 
         function updatePlaybackState(spData) {
