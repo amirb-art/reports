@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Temper City - Performance Metrics Report</title>
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        background-color: #121212;
+        color: #FFFFFF;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.6;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    h1, h2, h3 {
+        color: #1DB954;
+    }
+    h1 {
+        border-bottom: 2px solid #1DB954;
+        padding-bottom: 10px;
+    }
+    h2, section, details {
+        scroll-margin-top: 80px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background-color: #181818;
+    }
+    th, td {
+        padding: 12px;
+        border: 1px solid #282828;
+        text-align: left;
+    }
+    th {
+        background-color: #282828;
+        color: #1DB954;
+    }
+    tr:nth-child(even) {
+        background-color: #151515;
+    }
+    ul {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+    li {
+        margin-bottom: 5px;
+    }
+    p {
+        margin: 10px 0;
+    }
+    strong {
+        color: #1DB954;
+    }
+    .spotify-disclaimer {
+        font-size: 13px;
+        color: #FFFFFF;
+        opacity: 0.85;
+        margin: 6px 0 16px 0;
+    }
+    .restaurant-bill {
+        margin: 20px 0;
+    }
+    .bill-table {
+        width: 100%;
+        max-width: 800px;
+        border-collapse: collapse;
+        margin: 15px 0 25px 0;
+        background-color: #181818;
+        border: 1px solid #282828;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .bill-table th {
+        padding: 10px 16px;
+        background-color: #222222;
+        color: #1DB954;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        border-bottom: 2px solid #282828;
+    }
+    .bill-table th.platform {
+        text-align: left;
+    }
+    .bill-table th.counter {
+        text-align: right;
+    }
+    .bill-table th.daily-header {
+        text-align: right;
+    }
+    .bill-table th.delta-header {
+        text-align: center;
+    }
+    .bill-table th.unit {
+        text-align: left;
+    }
+    .bill-table td {
+        padding: 10px 16px;
+        border: none;
+        border-bottom: 1px solid #282828;
+    }
+    .bill-table .platform {
+        font-weight: 500;
+        text-align: left;
+    }
+    .bill-table .counter {
+        text-align: right;
+        font-weight: bold;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        font-size: 15px;
+        color: #fff;
+        direction: ltr;
+    }
+    .bill-table .daily-cell {
+        text-align: right;
+        font-weight: 600;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        font-size: 14px;
+        color: #e5e5e5;
+        direction: ltr;
+    }
+    .bill-table .delta-cell {
+        text-align: center;
+        white-space: nowrap;
+    }
+    .bill-table .delta {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        direction: ltr;
+    }
+    .bill-table .delta.positive {
+        color: #10b981;
+        background-color: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .bill-table .delta.negative {
+        color: #ef4444;
+        background-color: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .bill-table .delta.zero {
+        color: #888888;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .bill-table .unit {
+        color: #aaa;
+        font-size: 13px;
+        text-align: left;
+        width: 140px;
+    }
+    .bill-table .subtotal-row {
+        background-color: #1e1e1e;
+        border-top: 1px solid #1DB954;
+        border-bottom: 1px solid #1DB954;
+        color: #1DB954;
+        font-weight: bold;
+    }
+    .bill-table .subtotal-row .counter {
+        color: #1DB954;
+        font-size: 16px;
+    }
+    .bill-table .grand-row {
+        background-color: #162419;
+        border-top: 2px solid #1DB954;
+        border-bottom: 2px solid #1DB954;
+        color: #1DB954;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    .bill-table .grand-row .counter {
+        color: #1DB954;
+        font-size: 18px;
+    }
+
+    /* Metric Badges & Performance Highlights */
+    .metric-badge {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        margin: 0 3px;
+        direction: ltr;
+        unicode-bidi: isolate;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .metric-badge.positive {
+        color: #10b981;
+        background-color: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .metric-badge.negative {
+        color: #ef4444;
+        background-color: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .metric-badge.peak {
+        color: #f59e0b;
+        background-color: rgba(245, 158, 11, 0.15);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        font-weight: bold;
+    }
+    .metric-badge.neutral {
+        color: #94a3b8;
+        background-color: rgba(148, 163, 184, 0.1);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    /* Hybrid Navigation & Accordion UI Styles */
+    .sticky-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background-color: rgba(18, 18, 18, 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-bottom: 1px solid #333333;
+        padding: 12px 0;
+        margin: 15px 0 25px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .nav-links {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .nav-links a {
+        color: #FFD700;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        background-color: #1f1f1f;
+        border: 1px solid #333333;
+        transition: all 0.2s ease;
+    }
+    .nav-links a:hover {
+        color: #000000;
+        background-color: #FFD700;
+        border-color: #FFD700;
+    }
+    .nav-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .toggle-btn {
+        background-color: #222222;
+        color: #FF7A00;
+        border: 1px solid #FF7A00;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .toggle-btn:hover {
+        background-color: #FF7A00;
+        color: #000000;
+        border-color: #FF7A00;
+    }
+    .track-accordion {
+        background-color: #181818;
+        border: 1px solid #282828;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+    }
+    .track-accordion:hover {
+        border-color: #383838;
+    }
+    .track-accordion[open] {
+        border-color: #FF7A00;
+    }
+    .track-summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 14px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #1DB954;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+        background-color: #1a1a1a;
+        transition: background-color 0.2s;
+    }
+    .track-summary::-webkit-details-marker {
+        display: none;
+    }
+    .track-summary:hover {
+        background-color: #222222;
+    }
+    .track-summary::after {
+        content: '+';
+        font-size: 22px;
+        font-weight: 900;
+        color: #FF7A00;
+        line-height: 1;
+        transition: transform 0.2s ease;
+    }
+    .track-accordion[open] > .track-summary::after {
+        content: '−';
+        color: #FF7A00;
+    }
+    .track-content {
+        padding: 15px 20px;
+        border-top: 1px solid #282828;
+    }
+    .sub-accordion {
+        background-color: #141721;
+        border: 1px solid #282d3d;
+        border-radius: 6px;
+        margin: 10px 0 16px 0;
+        overflow: hidden;
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+    .sub-accordion:hover {
+        border-color: #3b4258;
+    }
+    .sub-accordion[open] {
+        border-color: #0088FF;
+        background-color: #10131a;
+    }
+    .sub-summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #38bdf8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+        background-color: #181b24;
+        transition: background-color 0.2s;
+    }
+    .sub-summary::-webkit-details-marker {
+        display: none;
+    }
+    .sub-summary:hover {
+        background-color: #202430;
+        color: #7dd3fc;
+    }
+    .sub-summary::after {
+        content: '▼';
+        font-size: 10px;
+        color: #777e93;
+        transition: transform 0.2s ease;
+    }
+    .sub-accordion[open] > .sub-summary::after {
+        content: '▲';
+        color: #0088FF;
+    }
+    .sub-accordion ul {
+        margin: 0;
+        padding: 10px 20px 10px 30px;
+    }
+    .sub-accordion li {
+        padding: 3px 0;
+        font-size: 13px;
+        color: #cbd5e1;
+    }
+    .expl-link {
+        color: #38bdf8;
+        text-decoration: none;
+        font-size: 0.85em;
+        margin-inline-start: 4px;
+        border-bottom: 1px dotted rgba(56, 189, 248, 0.6);
+        transition: color 0.2s, border-bottom-color 0.2s;
+    }
+    .expl-link:hover {
+        color: #7dd3fc;
+        border-bottom-color: #7dd3fc;
+    }
+    .market-context-box {
+        background-color: #161b22;
+        border: 1px solid #30363d;
+        border-left: 4px solid #38bdf8;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px 0 14px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #c9d1d9;
+    }
+    .market-context-box strong {
+        color: #38bdf8;
+    }
+    .forecast-box {
+        background-color: #1a1e29;
+        border: 1px solid #2d3748;
+        border-left: 4px solid #a855f7;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px 0 14px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #e2e8f0;
+    }
+    .forecast-box strong {
+        color: #c084fc;
+    }
+    .forecast-box ul {
+        margin: 6px 0 0 0;
+        padding-left: 18px;
+    }
+    .forecast-box li {
+        margin-bottom: 4px;
+    }
+    .forecast-delta-pos {
+        color: #4ade80;
+        font-weight: 600;
+    }
+    .forecast-delta-neg {
+        color: #f87171;
+        font-weight: 600;
+    }
+</style></head>
+<body>
+<h1>Temper City - Performance Metrics Report</h1>
+<p class="spotify-disclaimer"><em>Note: This report is Spotify-centric; unless explicitly stated, all metrics originate from Spotify (e.g. Cities, thermal maps, etc.)</em></p>
+<div style="background:rgba(29,185,84,0.1); border:1px solid rgba(29,185,84,0.35); border-radius:8px; padding:8px 16px; margin:10px 0 16px 0; display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:bold; color:#4ade80;"><span>📅</span> Data Date: 2026-12-01 (Tuesday) • 100% Fully Synchronized Report</div>
+
+<nav class="sticky-nav">
+<div class="nav-links">
+<a href="#band-overview">Band Overview</a>
+<a href="#top-cities">Top Cities</a>
+<a href="#track-metrics">Track Metrics</a>
+<a href="#summary">Summary</a>
+</div>
+<div class="nav-controls">
+<button class="toggle-btn" onclick="toggleAllTracks(true)" type="button">Expand All</button>
+<button class="toggle-btn" onclick="toggleAllTracks(false)" type="button">Collapse All</button>
+</div>
+</nav><h2 id="band-overview">Band Overview</h2>
+<p><strong>Followers:</strong> 390,386 (<span class="metric-badge positive">▲ +1,216</span>)</p>
+<p><strong>Monthly Listeners:</strong> 26,198,921 (<span class="metric-badge negative">▼ -37,083</span>)</p><div class="market-context-box"><strong>Global Market Context (Spotify Macro):</strong> The observed decline in monthly listeners for Temper City (-37,083 (-0.14%)) is an outlier compared to the global Spotify Top 500 benchmark (average +47,852 (+0.15%), with 43.6% of the Top 500 experiencing drops), as well as compared to artists in its ranking cohort (Peer Cohort #252-#352, average +63,603 (+0.25%)). Temper City dropping 5 spots in global rank (#302 globally, vs #297 yesterday). <a class="expl-link" href="../report_self_aware.html#sec-spotify">(View Market Benchmark Chart 📊)</a></div>
+<p class="spotify-rank"><strong>Global Artist Rank (Spotify):</strong> #302 <a class="expl-link" href="ranking_methodology.html#spotify-global-rank_en">(see explanation)</a> (Yesterday: #297, Last Week: #291, <span class="metric-badge peak">🏆 All-Time Peak</span>: #196).</p>
+<p class="worldwide-rank"><strong>Worldwide Digital Artist Rank (Weighted All-Platform):</strong> <a class="expl-link" href="ranking_methodology.html#worldwide-digital-artist-rank_en">(see explanation)</a> #206 (Points: 238, Yesterday: #192, Last Week: #150, <span class="metric-badge peak">🏆 All-Time Peak</span>: #45).</p>
+<div class="restaurant-bill" dir="ltr">
+<h3>Core Catalog Music Streaming Summary — Temper City (3 Original Songs)</h3>
+<table class="bill-table">
+<thead>
+<tr>
+<th class="platform">Platform</th>
+<th class="counter">Total Counter</th>
+<th class="daily-header">Daily Streams</th>
+<th class="delta-header">24h Momentum</th>
+<th class="unit">Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="platform">Spotify</td>
+<td class="counter">708,540,704</td>
+<td class="daily-cell">2,457,277</td>
+<td class="delta-cell"><span class="delta positive" title="+286,991 vs yesterday (+13.22%)">▲ +287.0K (+13.22%)</span></td>
+<td class="unit">streams</td>
+</tr>
+<tr>
+<td class="platform">YouTube</td>
+<td class="counter">174,317,658</td>
+<td class="daily-cell">986,656</td>
+<td class="delta-cell"><span class="delta positive" title="+124,610 vs yesterday (+14.46%)">▲ +124.6K (+14.46%)</span></td>
+<td class="unit">views / streams</td>
+</tr>
+<tr>
+<td class="platform">SoundCloud</td>
+<td class="counter">4,676,020</td>
+<td class="daily-cell">14,882</td>
+<td class="delta-cell"><span class="delta positive" title="+2,101 vs yesterday (+16.44%)">▲ +2,101 (+16.44%)</span></td>
+<td class="unit">streams</td>
+</tr>
+<tr>
+<td class="platform">Apple Music, iTunes, Deezer</td>
+<td colspan="4" style="color: #888; font-size: 13px; text-align: center;">do not disclose public stream counters</td>
+</tr>
+<tr class="subtotal-row">
+<td>Total Core Music Streaming</td>
+<td class="counter">887,534,382</td>
+<td class="daily-cell">3,458,815</td>
+<td class="delta-cell"><span class="delta positive" title="+413,702 vs yesterday (+13.59%)">▲ +413.7K (+13.59%)</span></td>
+<td class="unit">streams</td>
+</tr>
+</tbody>
+</table>
+<section class="milestone-box" style="margin-top: 14px; margin-bottom: 25px; padding: 14px 18px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.35); border-radius: 10px; font-size: 13.5px; line-height: 1.6;">
+<div style="font-weight: 700; color: #1DB954; font-size: 14px; margin-bottom: 6px;">🎯 Realistic Milestone Forecast (Core Catalog • 1-Year Horizon):</div>
+<div style="display: flex; flex-direction: column; gap: 6px; color: #e6edf3;">
+<div>• <strong>Core Catalog (All Platforms) ➔ 1B Target:</strong> 887,534,382 / 1,000,000,000 (88.8%) • Remaining: <strong>112,465,618</strong> • Daily Pace: 3,458,815/day ➔ <strong>Est. Arrival: ~32 days (2027-01-02)</strong></div>
+<div>• <strong>Spotify Core Only (No Remixes) ➔ 1B Target:</strong> 708,540,704 / 1,000,000,000 (70.9%) • Remaining: <strong>291,459,296</strong> • Daily Pace: 2,457,277/day ➔ <strong>Est. Arrival: ~119 days (2027-03-30)</strong></div>
+</div>
+</section>
+<h3>Licensed Remixes Streaming Summary (5 Remixes)</h3>
+<table class="bill-table">
+<thead>
+<tr>
+<th class="platform">Platform</th>
+<th class="counter">Total Counter</th>
+<th class="daily-header">Daily Streams</th>
+<th class="delta-header">24h Momentum</th>
+<th class="unit">Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="platform">Spotify</td>
+<td class="counter">231,165,052</td>
+<td class="daily-cell">1,171,203</td>
+<td class="delta-cell"><span class="delta positive" title="+223,950 vs yesterday (+23.64%)">▲ +223.9K (+23.64%)</span></td>
+<td class="unit">streams</td>
+</tr>
+<tr>
+<td class="platform">YouTube</td>
+<td class="counter">20,524,010</td>
+<td class="daily-cell">96,130</td>
+<td class="delta-cell"><span class="delta positive" title="+9,855 vs yesterday (+11.42%)">▲ +9,855 (+11.42%)</span></td>
+<td class="unit">views / streams</td>
+</tr>
+<tr>
+<td class="platform">SoundCloud</td>
+<td class="counter">2,344,568</td>
+<td class="daily-cell">6,881</td>
+<td class="delta-cell"><span class="delta positive" title="+384 vs yesterday (+5.91%)">▲ +384 (+5.91%)</span></td>
+<td class="unit">streams</td>
+</tr>
+<tr>
+<td class="platform">Apple Music, iTunes, Deezer</td>
+<td colspan="4" style="color: #888; font-size: 13px; text-align: center;">do not disclose public stream counters</td>
+</tr>
+<tr class="subtotal-row">
+<td>Total Remixes Streaming</td>
+<td class="counter">254,033,630</td>
+<td class="daily-cell">1,274,214</td>
+<td class="delta-cell"><span class="delta positive" title="+234,189 vs yesterday (+22.52%)">▲ +234.2K (+22.52%)</span></td>
+<td class="unit">streams</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+
+<h2 id="top-cities">Top 5 Cities Analysis</h2>
+<table>
+<thead>
+<tr>
+<th>City Name</th>
+<th>Continent</th>
+<th>Current Listeners</th>
+<th>Short-Term Diff (3d)</th>
+<th>Long-Term Diff (14d)</th>
+<th>All-Time Peak</th>
+<th>Total Measured Days</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sydney</td>
+<td>Oceania</td>
+<td>292,534 (<span class="metric-badge positive">▲ +1,688</span>)</td>
+<td><span class="metric-badge positive">▲ +3,266</span></td>
+<td><span class="metric-badge positive">▲ +13,652</span></td>
+<td>313,801</td>
+<td>219</td>
+</tr>
+<tr>
+<td>São Paulo</td>
+<td>South America</td>
+<td>275,836 (<span class="metric-badge positive">▲ +1,176</span>)</td>
+<td><span class="metric-badge positive">▲ +1,080</span></td>
+<td><span class="metric-badge positive">▲ +11,205</span></td>
+<td>345,916</td>
+<td>207</td>
+</tr>
+<tr>
+<td>Melbourne</td>
+<td>Oceania</td>
+<td>247,598 (<span class="metric-badge positive">▲ +381</span>)</td>
+<td><span class="metric-badge negative">▼ -166</span></td>
+<td><span class="metric-badge positive">▲ +7,724</span></td>
+<td>269,179</td>
+<td>147</td>
+</tr>
+<tr>
+<td>London</td>
+<td>Europe</td>
+<td>226,278 (<span class="metric-badge positive">▲ +166</span>)</td>
+<td><span class="metric-badge negative">▼ -1,528</span></td>
+<td><span class="metric-badge negative">▼ -7,800</span></td>
+<td>334,140</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Mexico City</td>
+<td>North America</td>
+<td>223,987 (<span class="metric-badge positive">▲ +879</span>)</td>
+<td><span class="metric-badge positive">▲ +601</span></td>
+<td><span class="metric-badge positive">▲ +223,987</span></td>
+<td>332,233</td>
+<td>185</td>
+</tr>
+</tbody>
+</table>
+<h2 id="track-metrics">Track Metrics</h2>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Self Aware</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +2.0, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-self-aware">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 1.2%, with an Acceleration of 11.0%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>In Global, the track slipped from #41 to #43 (down 2 spots, day 2 of streak in Top 50). Out of 239 tracked chart days, the track has spent 76 days in the Top 10, 147 days in the Top 20, and 189 days in the Top 30 (<span class="metric-badge peak">🏆 All-time peak</span>: #5).</p>
+<p>Track Age: 286 days</p>
+<p>All-Time Cumulative Streams (Spotify): 684,840,636</p>
+<p>Latest Daily Streams: 2,126,136 (Delta: <span class="metric-badge positive">▲ +210,568</span>)</p><div class="market-context-box"><strong>Global Market Context (Spotify Global Top 200):</strong> Mixed Market Session (2026-11-30): 68% of Top 200 gained while 20% declined (net -3.3M streams, Top 20 avg: -285K). Self Aware sits at Rank #41 (rank change: +15) with +199,461 daily streams.</div><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (2,126,136) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +110,926 (+5.50%) compared to yesterday's forecast of 2,015,210.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>2,052,324</strong> | Projected Total Streams: <strong>686,892,960</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 3,550,611</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 2,126,136. This is lower than the all-time high floor of 3,323,146 and higher than the previous week's floor of 2,115,421.</p>
+<h3>Strong Growth — 2 countries</h3>
+<details class="sub-accordion"><summary class="sub-summary">View Countries (2)</summary><ul>
+<li>United States: 6.1%</li>
+<li>Luxembourg: 5.2%</li>
+</ul></details>
+<h3>Moderate Growth — 6 countries</h3>
+<details class="sub-accordion"><summary class="sub-summary">View Countries (6)</summary><ul>
+<li>Australia: 3.1%</li>
+<li>Singapore: 2.6%</li>
+<li>Canada: 2.0%</li>
+<li>Czech Republic: 1.6%</li>
+<li>Hungary: 1.4%</li>
+<li>Israel: 1.0%</li>
+</ul></details>
+<h3>Approaching Plateau — 14 countries</h3>
+<details class="sub-accordion"><summary class="sub-summary">View Countries (14)</summary><ul>
+<li>Austria: 0.9%</li>
+<li>United Arab Emirates: 0.6%</li>
+<li>United Kingdom: 0.6%</li>
+<li>Belarus: -0.7%</li>
+<li>Slovakia: -1.1%</li>
+<li>Belgium: -1.2%</li>
+<li>Latvia: -1.2%</li>
+<li>Poland: -1.2%</li>
+<li>New Zealand: -1.3%</li>
+<li>Netherlands: -1.4%</li>
+<li>Ireland: -1.6%</li>
+<li>Ukraine: -1.6%</li>
+<li>Saudi Arabia: -1.9%</li>
+<li>Finland: -2.0%</li>
+</ul></details>
+<h3>Contraction Phase — 8 countries</h3>
+<details class="sub-accordion"><summary class="sub-summary">View Countries (8)</summary><ul>
+<li>France: -2.4%</li>
+<li>Lithuania: -3.8%</li>
+<li>Germany: -3.9%</li>
+<li>Estonia: -4.2%</li>
+<li>Sweden: -5.1%</li>
+<li>Nicaragua: -6.3%</li>
+<li>Norway: -6.3%</li>
+<li>Portugal: -8.1%</li>
+</ul></details>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<p><strong>YouTube Shorts &amp; Video Teasers:</strong> The official channel features a combined 29 Shorts videos.</p>
+<ul>
+<li>YouTube Content &amp; Shorts: 168,515,226 total views (Daily: 915,520, 24h Momentum: +118,034 (+14.80%) vs yesterday, 7d: <span class="metric-badge positive">▲ +5,787,865 [+3.56%]</span>), with 29 Shorts, 2,370,491 likes, and an engagement rate of 1.41%.</li>
+<li>SoundCloud: 4,582,595 streams (Daily: 13,147, 24h Momentum: +1,828 (+16.15%) vs yesterday, 7d: <span class="metric-badge positive">▲ +80,354 [+1.78%]</span>), 107,127 likes (+302), and 719 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>Active in 32 charts across 32 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 199 days, reaching 71 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #1 in Yemen.</p>
+<p>Best performing chart: Switzerland at Rank #31 (<span class="metric-badge positive">▲ Up 6 spots</span>, Peak: #3).</p>
+<h3>YouTube Insights</h3>
+<p>Active in 1 charts across 1 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 65 days, reaching 28 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #2 in Austria.</p>
+<p>Best performing chart: Australia at Rank #20 (No change, Peak: #13).</p>
+<h3>iTunes Insights</h3>
+<p>Active in 9 charts across 9 countries today, with 2 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 78 days, reaching 68 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #1 in Belarus, Cyprus.</p>
+<details class="sub-accordion"><summary class="sub-summary">Detailed Top 10 Positions (2)</summary><ul>
+<li>India: Rank #8 (<span class="metric-badge negative">▼ Down 3 spots</span>, Peak: #5)</li>
+<li>Trinidad and Tobago: Rank #10 (Re-Entry, Peak: #10)</li>
+</ul></details>
+<h3>Deezer Insights</h3>
+<p>Active in 17 charts across 17 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 74 days, reaching 55 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #1 in Lithuania, Poland, Slovakia.</p>
+<p>Best performing chart: Ukraine at Rank #19 (<span class="metric-badge negative">▼ Down 1 spots</span>, Peak: #3).</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Self Aware-LUM!X</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +1.8, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-self-aware-lum-x">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at -30.5%, with an Acceleration of 19.8%. This indicates the track is in a Decelerating Contraction phase.</p>
+<p>Track Age: 128 days</p>
+<p>All-Time Cumulative Streams (Spotify): 97,940,146</p>
+<p>Latest Daily Streams: 442,198 (Delta: <span class="metric-badge positive">▲ +73,064</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (442,198) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +6,026 (+1.38%) compared to yesterday's forecast of 436,172.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>435,029</strong> | Projected Total Streams: <strong>98,375,175</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 773,367</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 442,198. This is lower than the all-time high floor of 620,221 and lower than the previous week's floor of 447,755.</p>
+<h3>Contraction Phase — 1 country</h3>
+<details class="sub-accordion"><summary class="sub-summary">View Countries (1)</summary><ul>
+<li>Austria: -4.1%</li>
+</ul></details>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<ul>
+<li>YouTube Content &amp; Shorts: 6,003,786 total views (Daily: 33,551, 24h Momentum: +3,869 (+13.03%) vs yesterday, 7d: <span class="metric-badge positive">▲ +226,844 [+3.93%]</span>), with 0 Shorts, 39,330 likes, and an engagement rate of 0.66%.</li>
+<li>SoundCloud: 1,480,050 streams (Daily: 2,312, 24h Momentum: +303 (+15.08%) vs yesterday, 7d: <span class="metric-badge positive">▲ +14,785 [+1.01%]</span>), 43,880 likes (+35), and 329 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>Active in 1 charts across 1 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 1 days, reaching 1 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #152 in Algeria.</p>
+<p>Best performing chart: Algeria at Rank #152 (New Entry, Peak: #152).</p>
+<h3>YouTube Insights</h3>
+<p>No active YouTube chart positions tracked today.</p>
+<h3>iTunes Insights</h3>
+<p>Active in 1 charts across 1 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 10 days, reaching 7 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #3 in Czech Republic.</p>
+<p>Best performing chart: Czech Republic at Rank #99 (New Entry, Peak: #3).</p>
+<h3>Deezer Insights</h3>
+<p>No active Deezer chart positions tracked today.</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Self Aware-Ian Asher</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +2.2, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-self-aware-ian-asher">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 0.6%, with an Acceleration of 22.8%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>Track Age: 128 days</p>
+<p>All-Time Cumulative Streams (Spotify): 100,460,906</p>
+<p>Latest Daily Streams: 396,054 (Delta: <span class="metric-badge positive">▲ +73,463</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (396,054) were <span class="forecast-delta-neg">LOWER than predicted ▼</span> by -14,721 (-3.58%) compared to yesterday's forecast of 410,775.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>404,916</strong> | Projected Total Streams: <strong>100,865,822</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 951,713</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 396,054. This is lower than the all-time high floor of 745,493 and higher than the previous week's floor of 395,612.</p>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<ul>
+<li>YouTube Content &amp; Shorts: 9,186,446 total views (Daily: 39,497, 24h Momentum: +3,974 (+11.19%) vs yesterday, 7d: <span class="metric-badge positive">▲ +273,122 [+3.06%]</span>), with 0 Shorts, 100,018 likes, and an engagement rate of 1.09%.</li>
+<li>SoundCloud: 585,547 streams (Daily: 2,620, 24h Momentum: +420 (+19.09%) vs yesterday, 7d: <span class="metric-badge positive">▲ +16,844 [+2.96%]</span>), 17,070 likes (+73), and 153 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>No active Apple Music chart positions tracked today.</p>
+<h3>YouTube Insights</h3>
+<p>No active YouTube chart positions tracked today.</p>
+<h3>iTunes Insights</h3>
+<p>No active iTunes chart positions tracked today.</p>
+<h3>Deezer Insights</h3>
+<p>No active Deezer chart positions tracked today.</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Reverse Psychology</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +1.5, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-reverse-psychology">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 1.8%, with an Acceleration of 23.9%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>Track Age: 96 days</p>
+<p>All-Time Cumulative Streams (Spotify): 16,593,512</p>
+<p>Latest Daily Streams: 183,986 (Delta: <span class="metric-badge positive">▲ +35,480</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (183,986) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +25,000 (+15.72%) compared to yesterday's forecast of 158,986.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>164,653</strong> | Projected Total Streams: <strong>16,758,165</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 306,958</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 183,986. This is lower than the all-time high floor of 214,023 and lower than the previous week's floor of 188,891.</p>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<p><strong>YouTube Shorts &amp; Video Teasers:</strong> The official channel features a combined 7 Shorts videos.</p>
+<ul>
+<li>YouTube Content &amp; Shorts: 2,986,406 total views (Daily: 24,728, 24h Momentum: +2,923 (+13.41%) vs yesterday, 7d: <span class="metric-badge positive">▲ +159,676 [+5.65%]</span>), with 7 Shorts, 67,401 likes, and an engagement rate of 2.26%.</li>
+<li>SoundCloud: 59,379 streams (Daily: 562, 24h Momentum: +129 (+29.79%) vs yesterday, 7d: <span class="metric-badge positive">▲ +2,870 [+5.08%]</span>), 1,698 likes (+25), and 18 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>No active Apple Music chart positions tracked today.</p>
+<h3>YouTube Insights</h3>
+<p>No active YouTube chart positions tracked today.</p>
+<h3>iTunes Insights</h3>
+<p>Active in 1 charts across 1 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 8 days, reaching 6 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #37 in Poland.</p>
+<p>Best performing chart: Egypt at Rank #115 (<span class="metric-badge negative">▼ Down 68 spots</span>, Peak: #47).</p>
+<h3>Deezer Insights</h3>
+<p>Active in 1 charts across 1 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 2 days, reaching 1 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #93 in Japan.</p>
+<p>Best performing chart: Japan at Rank #93 (<span class="metric-badge positive">▲ Up 5 spots</span>, Peak: #93).</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Self Aware-Gravagerz</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +1.4, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-self-aware-gravagerz">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 8.0%, with an Acceleration of 24.7%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>Track Age: 87 days</p>
+<p>All-Time Cumulative Streams (Spotify): 7,174,652</p>
+<p>Latest Daily Streams: 97,247 (Delta: <span class="metric-badge positive">▲ +19,283</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (97,247) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +14,193 (+17.09%) compared to yesterday's forecast of 83,054.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>84,900</strong> | Projected Total Streams: <strong>7,259,552</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 154,972</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 97,247. This is lower than the all-time high floor of 125,481 and higher than the previous week's floor of 86,687.</p>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<ul>
+<li>YouTube Content &amp; Shorts: 4,984,688 total views (Daily: 19,538, 24h Momentum: +1,616 (+9.02%) vs yesterday, 7d: <span class="metric-badge positive">▲ +159,339 [+3.30%]</span>), with 0 Shorts, 29,729 likes, and an engagement rate of 0.6%.</li>
+<li>SoundCloud: 98,403 streams (Daily: 1,020, 24h Momentum: -171 (-14.36%) vs yesterday, 7d: <span class="metric-badge positive">▲ +7,047 [+7.71%]</span>), 3,248 likes (+32), and 65 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>No active Apple Music chart positions tracked today.</p>
+<h3>YouTube Insights</h3>
+<p>Active in 4 charts across 4 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 5 days, reaching 4 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #52 in Estonia.</p>
+<p>Best performing chart: Estonia at Rank #52 (No change, Peak: #52).</p>
+<h3>iTunes Insights</h3>
+<p>No active iTunes chart positions tracked today.</p>
+<h3>Deezer Insights</h3>
+<p>No active Deezer chart positions tracked today.</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Self Aware-Ely Oaks</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +1.6, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-self-aware-ely-oaks">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 4.4%, with an Acceleration of 52.6%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>Track Age: 72 days</p>
+<p>All-Time Cumulative Streams (Spotify): 5,271,869</p>
+<p>Latest Daily Streams: 105,994 (Delta: <span class="metric-badge positive">▲ +36,533</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (105,994) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +17,656 (+19.99%) compared to yesterday's forecast of 88,338.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>98,618</strong> | Projected Total Streams: <strong>5,370,487</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 155,646</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 105,994. This is lower than the all-time high floor of 116,022 and higher than the previous week's floor of 105,874.</p>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<ul>
+<li>YouTube Content &amp; Shorts: 106,059 total views (Daily: 2,905, 24h Momentum: +393 (+15.64%) vs yesterday, 7d: <span class="metric-badge positive">▲ +18,719 [+21.43%]</span>), with 0 Shorts, 1,171 likes, and an engagement rate of 1.1%.</li>
+<li>SoundCloud: 48,080 streams (Daily: 529, 24h Momentum: -224 (-29.75%) vs yesterday, 7d: <span class="metric-badge positive">▲ +3,608 [+8.11%]</span>), 1,836 likes (+9), and 20 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>No active Apple Music chart positions tracked today.</p>
+<h3>YouTube Insights</h3>
+<p>No active YouTube chart positions tracked today.</p>
+<h3>iTunes Insights</h3>
+<p>No active iTunes chart positions tracked today.</p>
+<h3>Deezer Insights</h3>
+<p>No active Deezer chart positions tracked today.</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Self Aware-oskar med k</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +1.4, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-self-aware-oskar-med-k">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 4.2%, with an Acceleration of 20.0%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>Track Age: 56 days</p>
+<p>All-Time Cumulative Streams (Spotify): 20,317,479</p>
+<p>Latest Daily Streams: 129,710 (Delta: <span class="metric-badge positive">▲ +21,607</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (129,710) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +8,264 (+6.80%) compared to yesterday's forecast of 121,446.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>122,480</strong> | Projected Total Streams: <strong>20,439,959</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 181,164</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 129,710. This is lower than the all-time high floor of 164,905 and higher than the previous week's floor of 121,567.</p>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<ul>
+<li>YouTube Content &amp; Shorts: 243,031 total views (Daily: 639, 24h Momentum: +3 (+0.47%) vs yesterday, 7d: <span class="metric-badge positive">▲ +5,125 [+2.15%]</span>), with 0 Shorts, 4,853 likes, and an engagement rate of 2.0%.</li>
+<li>SoundCloud: 132,488 streams (Daily: 400, 24h Momentum: +56 (+16.28%) vs yesterday, 7d: <span class="metric-badge positive">▲ +2,710 [+2.09%]</span>), 4,179 likes (+4), and 93 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>No active Apple Music chart positions tracked today.</p>
+<h3>YouTube Insights</h3>
+<p>No active YouTube chart positions tracked today.</p>
+<h3>iTunes Insights</h3>
+<p>No active iTunes chart positions tracked today.</p>
+<h3>Deezer Insights</h3>
+<p>No active Deezer chart positions tracked today.</p>
+</div>
+</details>
+<details class="track-accordion">
+<summary class="track-summary"><span class="track-name">Sex &amp; Drugs</span></summary>
+<div class="track-content">
+<p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +3.0, Listeners Z: -0.2, Followers Z: -1.6), indicating a reliable dataset for analysis. <a class="expl-link" href="../data_integrity_temper_city.html#streams-sex---drugs">(View on Diagnostic Chart 📊)</a></p>
+<p>Global Momentum is currently at 7.2%, with an Acceleration of 38.5%. This indicates the track is in a Accelerating Expansion phase.</p>
+<p>Track Age: 47 days</p>
+<p>All-Time Cumulative Streams (Spotify): 7,106,556</p>
+<p>Latest Daily Streams: 147,155 (Delta: <span class="metric-badge positive">▲ +40,943</span>)</p><div class="forecast-box">
+<strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
+<ul>
+<li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (147,155) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +120 (+0.08%) compared to yesterday's forecast of 147,035.</li>
+<li><strong>Dynamic Recalibration:</strong> The natural exponential decay model has recalibrated incorporating today's actual performance.</li>
+<li><strong>Tomorrow's Forecast (2026-12-02):</strong> Projected Daily Streams: <strong>142,643</strong> | Projected Total Streams: <strong>7,249,199</strong>.</li>
+</ul>
+</div>
+<p>Highest Daily Streams Ever: 284,216</p>
+<p>The current cycle is in progress (Day 1 of 7). The current partial average is 147,155. This is lower than the all-time high floor of 205,398 and higher than the previous week's floor of 139,351.</p>
+<h3>Multi-Platform Audience &amp; Social Reach</h3>
+<p><strong>YouTube Shorts &amp; Video Teasers:</strong> The official channel features a combined 12 Shorts videos.</p>
+<ul>
+<li>YouTube Content &amp; Shorts: 2,816,026 total views (Daily: 46,408, 24h Momentum: +3,653 (+8.54%) vs yesterday, 7d: <span class="metric-badge positive">▲ +323,928 [+13.00%]</span>), with 12 Shorts, 61,325 likes, and an engagement rate of 2.18%.</li>
+<li>SoundCloud: 34,046 streams (Daily: 1,173, 24h Momentum: +144 (+13.99%) vs yesterday, 7d: <span class="metric-badge positive">▲ +6,254 [+22.50%]</span>), 1,340 likes (+89), and 22 shares.</li>
+</ul>
+<h3>Apple Music Insights</h3>
+<p>No active Apple Music chart positions tracked today.</p>
+<h3>YouTube Insights</h3>
+<p>No active YouTube chart positions tracked today.</p>
+<h3>iTunes Insights</h3>
+<p>Active in 1 charts across 1 countries today, with 0 Top 10 positions (including 0 at #1). Historical anchor: Tracked for 11 days, reaching 9 countries, with an <span class="metric-badge peak">🏆 all-time peak</span> of #17 in Sweden.</p>
+<p>Best performing chart: Egypt at Rank #198 (New Entry, Peak: #198).</p>
+<h3>Deezer Insights</h3>
+<p>No active Deezer chart positions tracked today.</p>
+</div>
+</details>
+<h2 id="summary">Summary</h2>
+<p>The licensed remixes for 'Self Aware' (LUM!X and Ian Asher and Gravagerz and Ely Oaks and oskar med k) contributed a combined 1,171,203 daily streams today. This represents a 55.1% addition to the original track's daily streams.</p>
+
+<script>
+function toggleAllTracks(open) {
+    document.querySelectorAll('details.track-accordion').forEach(function(d) {
+        d.open = open;
+    });
+    if (!open) {
+        document.querySelectorAll('details.sub-accordion').forEach(function(d) {
+            d.open = false;
+        });
+    }
+}
+</script></body>
+</html>
