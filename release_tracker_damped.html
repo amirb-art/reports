@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.0.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.0.1</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -533,57 +533,46 @@
 
             const windowAvgDailyRate = (lastTotal - interpolateStreamsAt(effectiveStartMs)) / spanDays;
 
-            let bestParams = { alpha: 0.4, beta: 0.1, phi: 0.92, l: dailyRates[dailyRates.length - 1], b: 0 };
-            let bestSSE = Infinity;
-
-            if (dailyRates.length >= 3) {
-                const alphas = [0.2, 0.35, 0.5, 0.7, 0.85];
-                const betas = [0.05, 0.15, 0.3];
-                const phis = [0.80, 0.88, 0.93, 0.96, 0.985];
-
-                for (const alpha of alphas) {
-                    for (const beta of betas) {
-                        for (const phi of phis) {
-                            let l = dailyRates[0];
-                            let b = (dailyRates[1] - dailyRates[0]) * 0.5;
-                            let sse = 0;
-
-                            for (let t = 1; t < dailyRates.length; t++) {
-                                const pred = l + phi * b;
-                                const err = dailyRates[t] - pred;
-                                sse += err * err;
-
-                                const prevL = l;
-                                l = alpha * dailyRates[t] + (1 - alpha) * (l + phi * b);
-                                b = beta * (l - prevL) + (1 - beta) * phi * b;
-                            }
-
-                            if (sse < bestSSE) {
-                                bestSSE = sse;
-                                bestParams = { alpha, beta, phi, l, b };
-                            }
-                        }
-                    }
+            // Exact Parity with Main Dashboard (sharing_engine compute_robust_21d_forecast):
+            // 14-Day OLS linear momentum slope + Level anchored to latest daily rate + fixed phi = 0.85
+            const n = dailyRates.length;
+            let slope = 0;
+            if (n >= 2) {
+                let sumX = 0, sumY = 0;
+                for (let i = 0; i < n; i++) {
+                    sumX += i;
+                    sumY += dailyRates[i];
                 }
-            } else {
-                bestParams = {
-                    alpha: 0.5,
-                    beta: 0.1,
-                    phi: 0.95,
-                    l: dailyRates[dailyRates.length - 1],
-                    b: dailyRates.length === 2 ? (dailyRates[1] - dailyRates[0]) * 0.3 : 0
-                };
+                const meanX = sumX / n;
+                const meanY = sumY / n;
+                let num = 0, den = 0;
+                for (let i = 0; i < n; i++) {
+                    const dx = i - meanX;
+                    num += dx * (dailyRates[i] - meanY);
+                    den += dx * dx;
+                }
+                slope = den > 0 ? (num / den) : 0;
             }
 
-            const { alpha, beta, phi, l, b } = bestParams;
+            const lastDaily = dailyRates[n - 1];
+            const posRates = dailyRates.filter(r => r > 0);
+            const fallbackMean = posRates.length > 0 ? posRates.reduce((a, b) => a + b, 0) / posRates.length : 1;
+            const l = lastDaily > 0 ? lastDaily : fallbackMean;
+            const b = slope;
+            const phi = 0.85;
+
+            const minRate = Math.min(...dailyRates);
+            const maxRate = Math.max(...dailyRates);
+            const minFloor = Math.max(0, minRate * 0.1);
+            const maxCeiling = Math.max(maxRate * 1.5, l * 1.6);
 
             function predictDailyRateAtDay(h) {
                 let phiSum = 0;
                 for (let i = 1; i <= h; i++) {
                     phiSum += Math.pow(phi, i);
                 }
-                const rate = l + b * phiSum;
-                return Math.max(l * 0.35, rate);
+                const val = l + b * phiSum;
+                return Math.min(maxCeiling, Math.max(minFloor, val));
             }
 
             function predictStreamsAtDays(daysAhead) {
@@ -631,7 +620,7 @@
             const milestone1B = estimateMilestone(1_000_000_000);
 
             return {
-                alpha, beta, phi, level: l, trend: b,
+                phi, level: l, trend: b,
                 windowAvgDailyRate,
                 pred7d: predictStreamsAtDays(7),
                 pred14d: predictStreamsAtDays(14),
