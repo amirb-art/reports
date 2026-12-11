@@ -1,50 +1,50 @@
 {
-  "updatedAt": "2026-12-10T23:06:05",
+  "updatedAt": "2026-12-11T23:06:13",
   "tracks": [
     {
       "slug": "self_aware",
       "displayName": "Self Aware",
       "artist": "Temper City",
       "file": "self_aware.json",
-      "pointsCount": 295,
-      "lastDatetime": "2026-12-10T03:00",
-      "lastStreams": 704894099
+      "pointsCount": 296,
+      "lastDatetime": "2026-12-11T03:00",
+      "lastStreams": 707190623
     },
     {
       "slug": "7_days_a_week",
       "displayName": "7 days a week",
       "artist": "Mia Miles",
       "file": "7_days_a_week.json",
-      "pointsCount": 129,
-      "lastDatetime": "2026-12-10T03:00",
-      "lastStreams": 2514375
+      "pointsCount": 130,
+      "lastDatetime": "2026-12-11T03:00",
+      "lastStreams": 2520474
     },
     {
       "slug": "reverse_psychology",
       "displayName": "Reverse Psychology",
       "artist": "Temper City",
       "file": "reverse_psychology.json",
-      "pointsCount": 157,
-      "lastDatetime": "2026-12-10T03:00",
-      "lastStreams": 18052864
+      "pointsCount": 158,
+      "lastDatetime": "2026-12-11T03:00",
+      "lastStreams": 18236791
     },
     {
       "slug": "stupid_face",
       "displayName": "Stupid Face",
       "artist": "Mia Miles",
       "file": "stupid_face.json",
-      "pointsCount": 78,
-      "lastDatetime": "2026-12-10T03:00",
-      "lastStreams": 61530
+      "pointsCount": 79,
+      "lastDatetime": "2026-12-11T03:00",
+      "lastStreams": 61803
     },
     {
       "slug": "sex_drugs",
       "displayName": "Sex & Drugs",
       "artist": "Temper City",
       "file": "sex_drugs.json",
-      "pointsCount": 102,
-      "lastDatetime": "2026-12-10T03:00",
-      "lastStreams": 8546769
+      "pointsCount": 103,
+      "lastDatetime": "2026-12-11T03:00",
+      "lastStreams": 8706172
     }
   ]
 }
