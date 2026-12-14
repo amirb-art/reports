@@ -542,7 +542,7 @@
             color: #fff;
             letter-spacing: -0.5px;
             direction: ltr;
-            text-align: right;
+            text-align: left;
         }
 
         .rank-gold {
@@ -599,7 +599,7 @@
             font-weight: 800;
             margin-top: 4px;
             width: fit-content;
-            direction: rtl;
+            direction: ltr;
         }
 
         /* Search & Catalog Section */
@@ -836,6 +836,131 @@
             font-size: 13px;
             color: var(--text-muted);
             text-align: center;
+        }
+        /* v01.7.1 Authoritative Mobile Responsive Override (placed last to win CSS cascade) */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px 10px 24px 10px;
+            }
+
+            .header-bar {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+
+            .brand-title {
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 7px 11px;
+                font-size: 12px;
+            }
+
+            .main-card {
+                padding: 16px 14px;
+                gap: 14px;
+                border-radius: 18px;
+            }
+
+            .now-playing-container {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 4px;
+            }
+
+            .album-art-wrapper {
+                width: 104px;
+                height: 104px;
+                min-width: 104px;
+                border-radius: 14px;
+            }
+
+            .track-details {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .playing-status-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 6px;
+            }
+
+            .playing-status-pill {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+
+            .refresh-now-btn {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+
+            .track-title {
+                font-size: 20px;
+                line-height: 1.2;
+                word-break: break-word;
+            }
+
+            .track-album {
+                font-size: 12px;
+            }
+
+            .track-artist {
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+
+            .rank-showcase {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 12px;
+                border-radius: 14px;
+            }
+
+            .stat-box {
+                padding: 12px 14px;
+                border-radius: 12px;
+                align-items: flex-start;
+                text-align: left;
+                gap: 4px;
+                overflow: visible;
+            }
+
+            .stat-label {
+                font-size: 12px;
+                white-space: normal;
+                justify-content: flex-start;
+            }
+
+            .stat-value {
+                font-size: 24px;
+                line-height: 1.2;
+                text-align: left;
+                word-break: break-word;
+            }
+
+            .rank-unranked {
+                font-size: 15px !important;
+                line-height: 1.35 !important;
+            }
+
+            .billion-badge,
+            .age-badge,
+            .avg-badge {
+                font-size: 11px;
+                padding: 4px 9px;
+                margin-top: 3px;
+                direction: ltr;
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
