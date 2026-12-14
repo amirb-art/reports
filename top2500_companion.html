@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -550,6 +550,14 @@
             text-shadow: 0 0 15px rgba(245, 166, 35, 0.3);
         }
 
+        .rank-unranked {
+            font-size: 15px !important;
+            line-height: 1.35 !important;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-shadow: none;
+        }
+
         .billion-badge {
             display: inline-flex;
             align-items: center;
@@ -841,10 +849,10 @@
         </div>
         <div class="header-actions">
             <button id="installAppBtn" class="btn btn-install">
-                <span>📲</span> התקן כאפליקציה
+                <span>📲</span> Install App
             </button>
             <button id="authSpotifyBtn" class="btn btn-spotify">
-                <span>🎵</span> התחבר לספוטיפי
+                <span>🎵</span> Connect Spotify
             </button>
         </div>
     </header>
@@ -868,7 +876,7 @@
                         </div>
                         <span id="playingStatusText">Disconnected</span>
                     </div>
-                    <button id="refreshNowPlayingBtn" class="refresh-now-btn" type="button" onclick="manualRefreshPlayback()" title="רענן את השיר המתנגן עכשיו" aria-label="Refresh Now Playing">
+                    <button id="refreshNowPlayingBtn" class="refresh-now-btn" type="button" onclick="manualRefreshPlayback()" title="Refresh currently playing track" aria-label="Refresh Now Playing">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
                             <polyline points="21 3 21 9 15 9"/>
@@ -896,24 +904,24 @@
         <!-- Metric Showcase -->
         <div class="rank-showcase">
             <div class="stat-box">
-                <div class="stat-label">🏆 מיקום בכל הזמנים</div>
+                <div class="stat-label">🏆 All-Time Rank</div>
                 <div id="rankValue" class="stat-value rank-gold">--</div>
                 <div id="milestoneBadge" class="billion-badge" style="display:none;"></div>
             </div>
 
             <div class="stat-box">
-                <div class="stat-label">🎧 סך השמעות (קוורב)</div>
+                <div class="stat-label">🎧 Total Streams (Kworb)</div>
                 <div id="totalStreamsValue" class="stat-value">--</div>
             </div>
 
             <div class="stat-box">
-                <div class="stat-label">⏳ גיל השיר ותאריך יציאה</div>
-                <div id="trackAgeValue" class="stat-value age-value-rtl" style="color:#c4b5fd; direction:rtl; text-align:right;">--</div>
+                <div class="stat-label">⏳ Track Age &amp; Release Date</div>
+                <div id="trackAgeValue" class="stat-value" style="color:#c4b5fd;">--</div>
                 <div id="releaseDateBadge" class="age-badge" style="display:none;"></div>
             </div>
 
             <div class="stat-box">
-                <div class="stat-label">📈 קצב יומי</div>
+                <div class="stat-label">📈 Daily Pace</div>
                 <div id="dailyStreamsValue" class="stat-value" style="color:var(--accent-cyan);">--</div>
                 <div id="lifetimeAvgBadge" class="avg-badge" style="display:none;"></div>
             </div>
@@ -1013,7 +1021,7 @@
 
         async function initiateSpotifyLogin() {
             if (localStorage.getItem('sp_access_token') || localStorage.getItem('sp_refresh_token')) {
-                if (confirm("הנך מחובר כעת לחשבון ספוטיפי. האם ברצונך להתנתק?")) {
+                if (confirm("You are currently connected to Spotify. Disconnect?")) {
                     localStorage.removeItem('sp_access_token');
                     localStorage.removeItem('sp_refresh_token');
                     localStorage.removeItem('sp_expires_at');
@@ -1051,7 +1059,7 @@
             if (!verifier) {
                 console.error("No PKCE verifier found in localStorage!");
                 if (statusText) statusText.textContent = "Auth Error";
-                alert("מזהה האימות (PKCE) לא נמצא בדפדפן. אנא לחץ שוב על 'התחבר לספוטיפי' כדי להתחיל מחדש.");
+                alert("PKCE verifier not found in browser. Please click 'Connect Spotify' to try again.");
                 return;
             }
 
@@ -1082,7 +1090,7 @@
             } catch (err) {
                 console.error("Token exchange failed:", err);
                 if (statusText) statusText.textContent = "Auth Failed";
-                alert("ההתחברות לספוטיפי נכשלה: " + err.message);
+                alert("Spotify login failed: " + err.message);
             }
         }
 
@@ -1134,13 +1142,13 @@
             const statusText = document.getElementById('playingStatusText');
             if (!btn) return;
             if (isConnected) {
-                btn.innerHTML = '<span>🟢</span> מחובר לספוטיפי';
+                btn.innerHTML = '<span>🟢</span> Connected to Spotify';
                 btn.classList.remove('btn-spotify');
                 if (statusText && statusText.textContent === 'Disconnected') {
                     statusText.textContent = 'Standby';
                 }
             } else {
-                btn.innerHTML = '<span>🎵</span> התחבר לספוטיפי';
+                btn.innerHTML = '<span>🎵</span> Connect Spotify';
                 btn.classList.add('btn-spotify');
             }
         }
@@ -1223,15 +1231,14 @@
             const now = new Date();
             const relDate = new Date(year, month - 1, day);
             if (relDate > now) {
-                return { dateText, ageText: "טרם יצא" };
+                return { dateText, ageText: "Upcoming" };
             }
 
             if (effPrecision === 'year') {
                 const approxYears = now.getFullYear() - year;
-                if (approxYears <= 0) return { dateText, ageText: "מהשנה" };
-                if (approxYears === 1) return { dateText, ageText: "כשנה" };
-                if (approxYears === 2) return { dateText, ageText: "כשנתיים" };
-                return { dateText, ageText: `כ-${approxYears} שנים` };
+                if (approxYears <= 0) return { dateText, ageText: "This year" };
+                if (approxYears === 1) return { dateText, ageText: "~1 year" };
+                return { dateText, ageText: `~${approxYears} years` };
             }
 
             let years = now.getFullYear() - relDate.getFullYear();
@@ -1248,22 +1255,21 @@
                 months += 12;
             }
 
-            const fmtYears = (y) => (y === 1 ? "שנה" : y === 2 ? "שנתיים" : `${y} שנים`);
-            const fmtMonths = (m) => (m === 1 ? "חודש" : m === 2 ? "חודשיים" : `${m} חודשים`);
-            const fmtDays = (d) => (d === 1 ? "יום אחד" : d === 2 ? "יומיים" : `${d} ימים`);
+            const fmtYears = (y) => (y === 1 ? "1 year" : `${y} years`);
+            const fmtMonths = (m) => (m === 1 ? "1 month" : `${m} months`);
+            const fmtDays = (d) => (d === 1 ? "1 day" : `${d} days`);
 
             let ageText = "";
             if (years > 0 && months > 0) {
-                const monthJoin = (months === 1 || months === 2) ? `ו${fmtMonths(months)}` : `ו-${fmtMonths(months)}`;
-                ageText = `${fmtYears(years)} ${monthJoin}`;
+                ageText = `${fmtYears(years)}, ${fmtMonths(months)}`;
             } else if (years > 0) {
-                ageText = `בן ${fmtYears(years)}`;
+                ageText = `${fmtYears(years)} old`;
             } else if (months > 0) {
                 ageText = `${fmtMonths(months)}`;
             } else if (days > 0) {
                 ageText = `${fmtDays(days)}`;
             } else {
-                ageText = "יצא היום!";
+                ageText = "Released today!";
             }
 
             return { dateText, ageText };
@@ -1329,7 +1335,7 @@
             const ageDays = Math.max(1, Math.floor((now.getTime() - relDate.getTime()) / 86400000));
             const avgPerDay = Math.round(totalStreams / ageDays);
 
-            avgEl.innerHTML = `<span>📊 ממוצע מאז היציאה:</span> <span dir="ltr">${formatNumber(avgPerDay)}/day</span>`;
+            avgEl.innerHTML = `<span>📊 Lifetime Avg:</span> <span>${formatNumber(avgPerDay)}/day</span>`;
             avgEl.style.display = "inline-flex";
         }
 
@@ -1418,6 +1424,7 @@
                 titleEl.textContent = "No Active Playback";
                 setAlbumDisplay(null);
                 artistEl.textContent = "Start listening on any device";
+                rankEl.classList.remove("rank-unranked");
                 rankEl.textContent = "--";
                 totalStreamsEl.textContent = "--";
                 dailyStreamsEl.textContent = "--";
@@ -1451,6 +1458,7 @@
             const matched = findTrackInCatalog(item.id, item.name, primaryArtistObj.name);
             if (matched) {
                 activeLiveLookupKey = null;
+                rankEl.classList.remove("rank-unranked");
                 rankEl.textContent = `#${matched.rank}`;
                 totalStreamsEl.textContent = formatNumber(matched.streams);
                 dailyStreamsEl.textContent = `+${formatNumber(matched.daily)}/day`;
@@ -1475,14 +1483,16 @@
                 if (cached) {
                     applyLiveKworbResult(cached, cached.matched_artist_name || artistName, item.album?.release_date, item.album?.release_date_precision);
                 } else if (allArtists.length > 0) {
-                    rankEl.textContent = "2500+";
-                    totalStreamsEl.textContent = "⏳ בודק בקוורב...";
+                    rankEl.classList.add("rank-unranked");
+                    rankEl.textContent = "Not reached yet to the All-Time 2500 list";
+                    totalStreamsEl.textContent = "⏳ Looking up Kworb...";
                     dailyStreamsEl.textContent = "...";
                     setLifetimeAvgBadge(null, null, null);
                     milestoneBadge.style.display = "none";
                     lookupKworbLive(allArtists, item.id, item.name, lookupKey, item.album?.release_date, item.album?.release_date_precision);
                 } else {
-                    rankEl.textContent = "2500+";
+                    rankEl.classList.add("rank-unranked");
+                    rankEl.textContent = "Not reached yet to the All-Time 2500 list";
                     totalStreamsEl.textContent = getDynamicCutoffLabel();
                     dailyStreamsEl.textContent = "--";
                     setLifetimeAvgBadge(null, null, null);
@@ -1526,7 +1536,8 @@
             const dailyStreamsEl = document.getElementById('dailyStreamsValue');
             const milestoneBadge = document.getElementById('milestoneBadge');
 
-            rankEl.textContent = "2500+";
+            rankEl.classList.add("rank-unranked");
+            rankEl.textContent = "Not reached yet to the All-Time 2500 list";
             if (data && data.found && Number(data.total_streams) > 0) {
                 totalStreamsEl.textContent = formatNumber(data.total_streams);
                 dailyStreamsEl.textContent = Number(data.daily_streams) > 0
@@ -1535,7 +1546,7 @@
                 setLifetimeAvgBadge(data.total_streams, releaseDate, releasePrecision);
                 if (data.artist_rank) {
                     milestoneBadge.style.display = "inline-flex";
-                    milestoneBadge.textContent = `🎤 #${data.artist_rank} אצל ${artistName}`;
+                    milestoneBadge.textContent = `🎤 #${data.artist_rank} for ${artistName}`;
                 } else {
                     milestoneBadge.style.display = "none";
                 }
@@ -1623,7 +1634,7 @@
             clearTimeout(toastTimer);
             toast.className = 'player-toast show' + (isError ? ' error' : '');
             if (showReconnect) {
-                toast.innerHTML = `<span>${message}</span><button class="toast-action-btn" onclick="initiateSpotifyLogin()">אשר הרשאה</button>`;
+                toast.innerHTML = `<span>${message}</span><button class="toast-action-btn" onclick="initiateSpotifyLogin()">Authorize</button>`;
             } else {
                 toast.textContent = message;
             }
@@ -1635,17 +1646,17 @@
         // Spotify Remote Playback Engine (Single Track or Play All Queue)
         async function playSpotifyUris(uris, displayLabel) {
             if (!uris || uris.length === 0) {
-                showPlayerToast('⚠️ לא נמצא מזהה Spotify תקין לשיר זה.', true);
+                showPlayerToast('⚠️ No valid Spotify ID found for this track.', true);
                 return;
             }
             if (!localStorage.getItem('sp_refresh_token')) {
-                showPlayerToast('🔐 יש להתחבר לספוטיפיי כדי לנגן שירים.', true, true);
+                showPlayerToast('🔐 Please connect Spotify to play tracks.', true, true);
                 return;
             }
 
             const token = await getValidAccessToken();
             if (!token) {
-                showPlayerToast('🔐 פג תוקף החיבור לספוטיפיי — התחבר מחדש.', true, true);
+                showPlayerToast('🔐 Spotify session expired — please reconnect.', true, true);
                 return;
             }
 
@@ -1681,24 +1692,24 @@
                 }
 
                 if (res.ok || res.status === 204) {
-                    showPlayerToast(`▶️ מנגן בספוטיפיי: ${displayLabel}`);
+                    showPlayerToast(`▶️ Playing on Spotify: ${displayLabel}`);
                     setTimeout(() => fetchCurrentlyPlaying(), 900);
                     return;
                 }
 
                 const errText = await res.text();
                 if (res.status === 403 && /scope/i.test(errText)) {
-                    showPlayerToast('🔐 נדרש אישור חד-פעמי להרשאת ניגון בספוטיפיי:', true, true);
+                    showPlayerToast('🔐 One-time playback permission required:', true, true);
                 } else if (res.status === 403 && /premium/i.test(errText)) {
-                    showPlayerToast('⚠️ שליטה מרחוק בנגן דורשת חשבון Spotify Premium.', true);
+                    showPlayerToast('⚠️ Remote playback control requires Spotify Premium.', true);
                 } else if (res.status === 404) {
-                    showPlayerToast('⚠️ לא נמצא נגן ספוטיפיי פתוח. פתח את ספוטיפיי במכשיר שלך ונסה שוב.', true);
+                    showPlayerToast('⚠️ No active Spotify player found. Open Spotify on your device and try again.', true);
                 } else {
-                    showPlayerToast(`⚠️ לא ניתן להתחיל ניגון (${res.status}).`, true);
+                    showPlayerToast(`⚠️ Could not start playback (${res.status}).`, true);
                 }
             } catch (err) {
                 console.error('Playback command error:', err);
-                showPlayerToast('⚠️ שגיאת תקשורת מול ספוטיפיי.', true);
+                showPlayerToast('⚠️ Connection error with Spotify.', true);
             }
         }
 
@@ -1706,7 +1717,7 @@
             if (event) event.stopPropagation();
             const item = (window.TOP_2500_DATA || []).find(t => t.rank === rank);
             if (!item || !item.id) {
-                showPlayerToast('⚠️ אין מזהה ספוטיפיי זמין לשיר זה.', true);
+                showPlayerToast('⚠️ No Spotify ID available for this track.', true);
                 return;
             }
             playSpotifyUris([`spotify:track:${item.id}`], `${item.artist} - ${item.title}`);
@@ -1715,11 +1726,11 @@
         window.playAllSearchResults = function() {
             const playable = (lastSearchMatches || []).filter(m => m.id);
             if (playable.length === 0) {
-                showPlayerToast('⚠️ אין שירים זמינים לניגון ברשימה.', true);
+                showPlayerToast('⚠️ No playable tracks in results.', true);
                 return;
             }
             const uris = playable.map(m => `spotify:track:${m.id}`);
-            playSpotifyUris(uris, `${playable.length} שירים מתוצאות החיפוש`);
+            playSpotifyUris(uris, `${playable.length} tracks from search results`);
             searchResults.style.display = 'none';
         };
 
@@ -1756,7 +1767,7 @@
                         <span class="search-item-title">${m.artist} - ${m.title}</span>
                         <span class="search-item-streams">${formatNumber(m.streams)} Streams (+${formatNumber(m.daily)}/day)</span>
                     </div>
-                    ${m.id ? `<button class="play-row-btn" title="נגן בספוטיפיי" onclick="playSearchTrack(event, ${m.rank})">▶</button>` : ''}
+                    ${m.id ? `<button class="play-row-btn" title="Play on Spotify" onclick="playSearchTrack(event, ${m.rank})">▶</button>` : ''}
                 </div>
             `).join('');
 
@@ -1764,7 +1775,7 @@
                 <div class="play-all-bar">
                     <button class="play-all-btn" onclick="playAllSearchResults()">
                         <span>▶</span>
-                        <span>Play All (${playableCount} שירים)</span>
+                        <span>Play All (${playableCount} tracks)</span>
                     </button>
                 </div>
             ` : '';
