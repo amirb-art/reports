@@ -1465,21 +1465,22 @@
                     milestoneBadge.textContent = `🚀 ${pct}% TO 1 BILLION`;
                 }
             } else {
-                const artistId = primaryArtistObj.id || "";
-                const artistName = primaryArtistObj.name || "";
+                const allArtists = (item.artists || []).filter(a => a && a.id);
+                const artistId = primaryArtistObj.id || (allArtists[0]?.id || "");
+                const artistName = primaryArtistObj.name || (allArtists[0]?.name || "");
                 const lookupKey = `${artistId}:${item.id}`;
                 activeLiveLookupKey = lookupKey;
 
                 const cached = getCachedKworbLive(lookupKey);
                 if (cached) {
-                    applyLiveKworbResult(cached, artistName, item.album?.release_date, item.album?.release_date_precision);
-                } else if (artistId) {
+                    applyLiveKworbResult(cached, cached.matched_artist_name || artistName, item.album?.release_date, item.album?.release_date_precision);
+                } else if (allArtists.length > 0) {
                     rankEl.textContent = "2500+";
                     totalStreamsEl.textContent = "⏳ בודק בקוורב...";
                     dailyStreamsEl.textContent = "...";
                     setLifetimeAvgBadge(null, null, null);
                     milestoneBadge.style.display = "none";
-                    lookupKworbLive(artistId, item.id, item.name, artistName, item.album?.release_date, item.album?.release_date_precision);
+                    lookupKworbLive(allArtists, item.id, item.name, lookupKey, item.album?.release_date, item.album?.release_date_precision);
                 } else {
                     rankEl.textContent = "2500+";
                     totalStreamsEl.textContent = getDynamicCutoffLabel();
@@ -1546,22 +1547,32 @@
             }
         }
 
-        async function lookupKworbLive(artistId, trackId, title, artistName, releaseDate, releasePrecision) {
-            const key = `${artistId}:${trackId}`;
+        async function lookupKworbLive(allArtists, trackId, title, key, releaseDate, releasePrecision) {
             if (liveLookupInFlight.has(key)) return;
 
             const promise = (async () => {
                 try {
-                    const q = new URLSearchParams({ artist: artistId, track: trackId || "", title: title || "" });
-                    const resp = await fetch(`${KWORB_WORKER_URL}?${q.toString()}`);
-                    const data = resp.ok ? await resp.json() : { found: false };
-                    setCachedKworbLive(key, data);
+                    let finalData = { found: false };
+                    let matchedArtistName = allArtists[0]?.name || "";
+                    for (const artistObj of allArtists.slice(0, 3)) {
+                        if (activeLiveLookupKey !== key) return;
+                        const q = new URLSearchParams({ artist: artistObj.id, track: trackId || "", title: title || "" });
+                        const resp = await fetch(`${KWORB_WORKER_URL}?${q.toString()}`);
+                        const data = resp.ok ? await resp.json() : { found: false };
+                        if (data && data.found && Number(data.total_streams) > 0) {
+                            data.matched_artist_name = artistObj.name || matchedArtistName;
+                            finalData = data;
+                            matchedArtistName = data.matched_artist_name;
+                            break;
+                        }
+                    }
+                    setCachedKworbLive(key, finalData);
                     if (activeLiveLookupKey === key) {
-                        applyLiveKworbResult(data, artistName, releaseDate, releasePrecision);
+                        applyLiveKworbResult(finalData, matchedArtistName, releaseDate, releasePrecision);
                     }
                 } catch (err) {
                     if (activeLiveLookupKey === key) {
-                        applyLiveKworbResult({ found: false }, artistName, releaseDate, releasePrecision);
+                        applyLiveKworbResult({ found: false }, allArtists[0]?.name || "", releaseDate, releasePrecision);
                     }
                 } finally {
                     liveLookupInFlight.delete(key);
