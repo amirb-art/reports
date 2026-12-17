@@ -2098,5 +2098,12 @@
     "deltaStreams": 2226800,
     "deltaMins": 1440,
     "ratePerMin": 1546
+  },
+  {
+    "datetime": "2026-12-16T03:00",
+    "streams": 718280308,
+    "deltaStreams": 2264266,
+    "deltaMins": 1440,
+    "ratePerMin": 1572
   }
 ]
