@@ -1170,7 +1170,7 @@
         const REDIRECT_URI = "https://amirb-art.github.io/reports/index.html";
         const SCOPES = "user-read-currently-playing user-read-playback-state user-modify-playback-state";
         const KWORB_WORKER_URL = "https://kworblookup.amir-barenholtz.workers.dev/";
-        const KWORB_CACHE_KEY = "kworb_live_cache_v1";
+        const KWORB_CACHE_KEY = "kworb_live_cache_v2";
         const KWORB_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
         let activeLiveLookupKey = null;
         const liveLookupInFlight = new Map();
@@ -1973,6 +1973,16 @@
             }
         }
 
+        function isValidKworbMatch(data, playingTitle) {
+            if (!data || !data.found || !(Number(data.total_streams) > 0)) return false;
+            if (data.matched_by === 'track_id') return true;
+            // Strict validation for title-based fallback: prevents short/substring false positives (e.g. "FR" matching "From")
+            const normPlaying = normalizeBaseTitle(playingTitle || '');
+            const normMatched = normalizeBaseTitle(data.title || '');
+            if (!normPlaying || !normMatched) return false;
+            return normPlaying === normMatched;
+        }
+
         async function lookupKworbLive(allArtists, trackId, title, key, releaseDate, releasePrecision) {
             if (liveLookupInFlight.has(key)) return;
 
@@ -1985,7 +1995,7 @@
                         const q = new URLSearchParams({ artist: artistObj.id, track: trackId || "", title: title || "" });
                         const resp = await fetch(`${KWORB_WORKER_URL}?${q.toString()}`);
                         const data = resp.ok ? await resp.json() : { found: false };
-                        if (data && data.found && Number(data.total_streams) > 0) {
+                        if (isValidKworbMatch(data, title)) {
                             data.matched_artist_name = artistObj.name || matchedArtistName;
                             finalData = data;
                             matchedArtistName = data.matched_artist_name;
