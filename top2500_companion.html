@@ -1487,7 +1487,7 @@
             return { dateText, ageText };
         }
 
-        function setReleaseCard(releaseDateStr, precision) {
+        function setReleaseCard(releaseDateStr, precision, isOriginalMaster = false) {
             const ageValueEl = document.getElementById('trackAgeValue');
             const releaseBadgeEl = document.getElementById('releaseDateBadge');
             if (!ageValueEl || !releaseBadgeEl) return;
@@ -1501,10 +1501,183 @@
             const { dateText, ageText } = formatReleaseDateAndAge(releaseDateStr, precision);
             ageValueEl.textContent = ageText || dateText;
             if (dateText && dateText !== "--") {
-                releaseBadgeEl.textContent = `📅 ${dateText}`;
+                releaseBadgeEl.textContent = isOriginalMaster ? `📅 ${dateText} • Original` : `📅 ${dateText}`;
                 releaseBadgeEl.style.display = "inline-flex";
             } else {
                 releaseBadgeEl.style.display = "none";
+            }
+        }
+
+        // Earliest Original Master Release Date Resolver (ISRC + Exact Artist/Title Lookup)
+        const EARLIEST_REL_CACHE_KEY = 'sp_earliest_release_v1';
+        const EARLIEST_REL_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+        let currentDisplayedTrackId = null;
+        let currentDisplayedStreams = null;
+        let currentResolvedRelease = { trackId: null, date: null, precision: null, isOriginal: false };
+        const earliestRelInFlight = new Map();
+
+        function parseReleaseDateTuple(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return [9999, 13, 32];
+            const parts = dateStr.split('-').map(p => parseInt(p, 10));
+            const y = parts[0];
+            if (!y || isNaN(y) || y < 1900 || y > 2100) return [9999, 13, 32];
+            const m = (parts.length >= 2 && !isNaN(parts[1])) ? parts[1] : 13;
+            const d = (parts.length >= 3 && !isNaN(parts[2])) ? parts[2] : 32;
+            return [y, m, d];
+        }
+
+        function isEarlierReleaseDate(candidateStr, currentBestStr) {
+            const c = parseReleaseDateTuple(candidateStr);
+            if (c[0] === 9999) return false;
+            const b = parseReleaseDateTuple(currentBestStr);
+            if (c[0] !== b[0]) return c[0] < b[0];
+            if (c[1] !== b[1]) return c[1] < b[1];
+            return c[2] < b[2];
+        }
+
+        function stripTrackTitleSuffixes(title) {
+            if (!title) return '';
+            return title
+                .replace(/\s*[-–—]\s*(from\s+["“'].*?["”']|from\s+the\s+.*|remaster(ed)?.*|\d{4}\s+remaster.*|single\s+version.*|album\s+version.*|radio\s+edit.*|mono\s+version.*|stereo\s+version.*|bonus\s+track.*|deluxe.*|anniversary.*)/gi, '')
+                .replace(/\s*[\(\[]\s*(remaster(ed)?.*?|\d{4}\s+remaster.*?|from\s+.*?|deluxe.*?|anniversary.*?|single\s+version.*?|album\s+version.*?|radio\s+edit.*?|original\s+.*?)\s*[\)\]]/gi, '')
+                .trim();
+        }
+
+        function normalizeBaseTitle(title) {
+            return stripTrackTitleSuffixes(title)
+                .toLowerCase()
+                .replace(/[’'`]/g, "'")
+                .replace(/[^a-z0-9\u0590-\u05ff\s']/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getCachedEarliestRelease(cacheKey) {
+            try {
+                const raw = localStorage.getItem(EARLIEST_REL_CACHE_KEY);
+                if (!raw) return null;
+                const map = JSON.parse(raw);
+                const entry = map[cacheKey];
+                if (!entry || (Date.now() - entry.ts > EARLIEST_REL_TTL_MS)) return null;
+                return entry.data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setCachedEarliestRelease(cacheKey, data) {
+            try {
+                const raw = localStorage.getItem(EARLIEST_REL_CACHE_KEY);
+                const map = raw ? JSON.parse(raw) : {};
+                map[cacheKey] = { ts: Date.now(), data };
+                const keys = Object.keys(map);
+                if (keys.length > 300) {
+                    keys.sort((a, b) => (map[a].ts || 0) - (map[b].ts || 0));
+                    for (let i = 0; i < keys.length - 300; i++) delete map[keys[i]];
+                }
+                localStorage.setItem(EARLIEST_REL_CACHE_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        async function resolveEarliestReleaseDate(trackItem) {
+            if (!trackItem || !trackItem.id) return null;
+            const initialDate = trackItem.album?.release_date || null;
+            const initialPrec = trackItem.album?.release_date_precision || null;
+            const isrc = trackItem.external_ids?.isrc || '';
+            const primaryArtist = (trackItem.artists || [])[0] || {};
+            const cacheKey = isrc ? `isrc:${isrc}` : `id:${trackItem.id}`;
+
+            const cached = getCachedEarliestRelease(cacheKey);
+            if (cached && cached.date) {
+                const isOriginal = initialDate ? isEarlierReleaseDate(cached.date, initialDate) : false;
+                return { date: cached.date, precision: cached.precision, isOriginal };
+            }
+
+            if (earliestRelInFlight.has(cacheKey)) {
+                return earliestRelInFlight.get(cacheKey);
+            }
+
+            const work = (async () => {
+                let bestDate = initialDate;
+                let bestPrec = initialPrec;
+                try {
+                    const token = await getValidAccessToken();
+                    if (!token) return { date: bestDate, precision: bestPrec, isOriginal: false };
+
+                    const considerCandidate = (cand) => {
+                        const rel = cand?.album?.release_date;
+                        if (rel && isEarlierReleaseDate(rel, bestDate)) {
+                            bestDate = rel;
+                            bestPrec = cand.album.release_date_precision || null;
+                        }
+                    };
+
+                    // Pass 1: Exact ISRC master search (finds original album/soundtrack sharing the same master recording)
+                    if (isrc) {
+                        const r1 = await fetch(`https://api.spotify.com/v1/search?q=isrc:${encodeURIComponent(isrc)}&type=track&limit=50`, {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (r1.ok) {
+                            const d1 = await r1.json();
+                            for (const t of (d1.tracks?.items || [])) {
+                                considerCandidate(t);
+                            }
+                        }
+                    }
+
+                    // Pass 2: Exact Artist ID + normalized base title (catches Remasters / Compilations issued under a newer ISRC)
+                    const cleanTitle = stripTrackTitleSuffixes(trackItem.name || '');
+                    const normTarget = normalizeBaseTitle(trackItem.name || '');
+                    const lowerOrig = (trackItem.name || '').toLowerCase();
+                    const origIsVariant = /\b(live|acoustic|instrumental|karaoke|demo|remix|cover)\b/.test(lowerOrig);
+
+                    if (cleanTitle && normTarget && primaryArtist.id && primaryArtist.name) {
+                        const qStr = `track:"${cleanTitle}" artist:"${primaryArtist.name}"`;
+                        const r2 = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(qStr)}&type=track&limit=20`, {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (r2.ok) {
+                            const d2 = await r2.json();
+                            for (const t of (d2.tracks?.items || [])) {
+                                const sameArtist = (t.artists || []).some(a => a && a.id === primaryArtist.id);
+                                if (!sameArtist) continue;
+                                const candLower = (t.name || '').toLowerCase();
+                                if (!origIsVariant && /\b(live|acoustic|instrumental|karaoke|demo|remix|cover)\b/.test(candLower)) continue;
+                                if (normalizeBaseTitle(t.name || '') === normTarget) {
+                                    considerCandidate(t);
+                                }
+                            }
+                        }
+                    }
+
+                    if (bestDate) {
+                        setCachedEarliestRelease(cacheKey, { date: bestDate, precision: bestPrec });
+                    }
+                } catch (e) {
+                    console.warn("Earliest release date lookup failed:", e);
+                } finally {
+                    earliestRelInFlight.delete(cacheKey);
+                }
+
+                const isOriginal = initialDate && bestDate ? isEarlierReleaseDate(bestDate, initialDate) : false;
+                return { date: bestDate, precision: bestPrec, isOriginal };
+            })();
+
+            earliestRelInFlight.set(cacheKey, work);
+            return work;
+        }
+
+        function applyResolvedEarliestRelease(trackId, resolved) {
+            if (!resolved || !resolved.date || currentDisplayedTrackId !== trackId) return;
+            currentResolvedRelease = {
+                trackId,
+                date: resolved.date,
+                precision: resolved.precision,
+                isOriginal: !!resolved.isOriginal
+            };
+            setReleaseCard(resolved.date, resolved.precision, resolved.isOriginal);
+            if (currentDisplayedStreams && currentDisplayedStreams > 0) {
+                setLifetimeAvgBadge(currentDisplayedStreams, resolved.date, resolved.precision);
             }
         }
 
@@ -1664,19 +1837,34 @@
                 artEl.src = item.album.images[0].url;
             }
 
-            // Populate Release Date & Track Age from Spotify Album Metadata
-            setReleaseCard(item.album?.release_date, item.album?.release_date_precision);
+            // Populate Release Date & Track Age (prefer cached/resolved Original Master date over compilation date)
+            currentDisplayedTrackId = item.id;
+            const initialRelDate = item.album?.release_date;
+            const initialRelPrec = item.album?.release_date_precision;
+            let effRelDate = initialRelDate;
+            let effRelPrec = initialRelPrec;
+            let effIsOriginal = false;
+
+            if (currentResolvedRelease.trackId === item.id && currentResolvedRelease.date) {
+                effRelDate = currentResolvedRelease.date;
+                effRelPrec = currentResolvedRelease.precision;
+                effIsOriginal = currentResolvedRelease.isOriginal;
+            } else {
+                currentResolvedRelease = { trackId: item.id, date: initialRelDate, precision: initialRelPrec, isOriginal: false };
+            }
+            setReleaseCard(effRelDate, effRelPrec, effIsOriginal);
 
             // Cross reference with 2,500 catalog
             const primaryArtistObj = (item.artists || [])[0] || {};
             const matched = findTrackInCatalog(item.id, item.name, primaryArtistObj.name);
             if (matched) {
                 activeLiveLookupKey = null;
+                currentDisplayedStreams = matched.streams;
                 rankEl.classList.remove("rank-unranked");
                 rankEl.textContent = `#${matched.rank}`;
                 totalStreamsEl.textContent = formatNumber(matched.streams);
                 dailyStreamsEl.textContent = `+${formatNumber(matched.daily)}/day`;
-                setLifetimeAvgBadge(matched.streams, item.album?.release_date, item.album?.release_date_precision);
+                setLifetimeAvgBadge(matched.streams, effRelDate, effRelPrec);
 
                 if (matched.streams >= 1000000000) {
                     milestoneBadge.style.display = "inline-flex";
@@ -1687,6 +1875,7 @@
                     milestoneBadge.textContent = `🚀 ${pct}% TO 1 BILLION`;
                 }
             } else {
+                currentDisplayedStreams = null;
                 const allArtists = (item.artists || []).filter(a => a && a.id);
                 const artistId = primaryArtistObj.id || (allArtists[0]?.id || "");
                 const artistName = primaryArtistObj.name || (allArtists[0]?.name || "");
@@ -1695,7 +1884,7 @@
 
                 const cached = getCachedKworbLive(lookupKey);
                 if (cached) {
-                    applyLiveKworbResult(cached, cached.matched_artist_name || artistName, item.album?.release_date, item.album?.release_date_precision);
+                    applyLiveKworbResult(cached, cached.matched_artist_name || artistName, effRelDate, effRelPrec);
                 } else if (allArtists.length > 0) {
                     rankEl.classList.add("rank-unranked");
                     rankEl.textContent = "Not reached yet to the All-Time 2500 list";
@@ -1703,7 +1892,7 @@
                     dailyStreamsEl.textContent = "...";
                     setLifetimeAvgBadge(null, null, null);
                     milestoneBadge.style.display = "none";
-                    lookupKworbLive(allArtists, item.id, item.name, lookupKey, item.album?.release_date, item.album?.release_date_precision);
+                    lookupKworbLive(allArtists, item.id, item.name, lookupKey, effRelDate, effRelPrec);
                 } else {
                     rankEl.classList.add("rank-unranked");
                     rankEl.textContent = "Not reached yet to the All-Time 2500 list";
@@ -1713,6 +1902,13 @@
                     milestoneBadge.style.display = "none";
                 }
             }
+
+            // Async resolve earliest original master release date (bypasses newer Greatest Hits / Compilations)
+            resolveEarliestReleaseDate(item).then(resolved => {
+                if (resolved && resolved.date) {
+                    applyResolvedEarliestRelease(item.id, resolved);
+                }
+            });
         }
 
         function getCachedKworbLive(key) {
@@ -1753,11 +1949,16 @@
             rankEl.classList.add("rank-unranked");
             rankEl.textContent = "Not reached yet to the All-Time 2500 list";
             if (data && data.found && Number(data.total_streams) > 0) {
+                currentDisplayedStreams = Number(data.total_streams);
+                const effDate = (currentResolvedRelease.trackId === currentDisplayedTrackId && currentResolvedRelease.date)
+                    ? currentResolvedRelease.date : releaseDate;
+                const effPrec = (currentResolvedRelease.trackId === currentDisplayedTrackId && currentResolvedRelease.date)
+                    ? currentResolvedRelease.precision : releasePrecision;
                 totalStreamsEl.textContent = formatNumber(data.total_streams);
                 dailyStreamsEl.textContent = Number(data.daily_streams) > 0
                     ? `+${formatNumber(data.daily_streams)}/day`
                     : "--";
-                setLifetimeAvgBadge(data.total_streams, releaseDate, releasePrecision);
+                setLifetimeAvgBadge(data.total_streams, effDate, effPrec);
                 if (data.artist_rank) {
                     milestoneBadge.style.display = "inline-flex";
                     milestoneBadge.textContent = `🎤 #${data.artist_rank} for ${artistName}`;
@@ -2127,12 +2328,25 @@
                         if (res.ok) {
                             const trackData = await res.json();
                             if (trackData.album) {
+                                currentDisplayedTrackId = trackData.id;
+                                currentDisplayedStreams = item.streams;
+                                currentResolvedRelease = {
+                                    trackId: trackData.id,
+                                    date: trackData.album.release_date,
+                                    precision: trackData.album.release_date_precision,
+                                    isOriginal: false
+                                };
                                 setAlbumDisplay(trackData.album.name);
-                                setReleaseCard(trackData.album.release_date, trackData.album.release_date_precision);
+                                setReleaseCard(trackData.album.release_date, trackData.album.release_date_precision, false);
                                 setLifetimeAvgBadge(item.streams, trackData.album.release_date, trackData.album.release_date_precision);
                                 if (trackData.album.images && trackData.album.images.length > 0) {
                                     document.getElementById('albumArt').src = trackData.album.images[0].url;
                                 }
+                                resolveEarliestReleaseDate(trackData).then(resolved => {
+                                    if (resolved && resolved.date) {
+                                        applyResolvedEarliestRelease(trackData.id, resolved);
+                                    }
+                                });
                             }
                         }
                     }
