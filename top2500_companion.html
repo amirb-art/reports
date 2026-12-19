@@ -1490,6 +1490,9 @@
             authUrl.searchParams.set("code_challenge_method", "S256");
             authUrl.searchParams.set("code_challenge", challenge);
             authUrl.searchParams.set("state", "top2500_companion");
+            if (forceReauth) {
+                authUrl.searchParams.set("show_dialog", "true");
+            }
 
             window.location.href = authUrl.toString();
         }
@@ -2332,7 +2335,8 @@
             try {
                 const token = await getValidAccessToken();
                 if (!token) return;
-                const res = await fetch(`https://api.spotify.com/v1/me/tracks/contains?ids=${encodeURIComponent(trackId)}`, {
+                const trackUri = `spotify:track:${trackId}`;
+                const res = await fetch(`https://api.spotify.com/v1/me/library/contains?uris=${encodeURIComponent(trackUri)}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -2369,13 +2373,10 @@
             updateSaveButtonUI(nextSaved);
 
             try {
-                const res = await fetch(`https://api.spotify.com/v1/me/tracks?ids=${encodeURIComponent(trackId)}`, {
+                const trackUri = `spotify:track:${trackId}`;
+                const res = await fetch(`https://api.spotify.com/v1/me/library?uris=${encodeURIComponent(trackUri)}`, {
                     method: nextSaved ? 'PUT' : 'DELETE',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ ids: [trackId] })
+                    headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok || res.status === 204) {
                     lastCheckedSavedTrackId = trackId;
@@ -2383,10 +2384,16 @@
                     return;
                 }
                 updateSaveButtonUI(prevSaved);
-                if (res.status === 403 || res.status === 401) {
+                const errText = await res.text().catch(() => '');
+                if ((res.status === 403 && /scope|permission|insufficient/i.test(errText)) || res.status === 401) {
                     showPlayerToast('🔐 One-time library permission required:', true, true);
                 } else {
-                    showPlayerToast(`⚠️ Could not update Liked Songs (${res.status}).`, true);
+                    let detail = `${res.status}`;
+                    try {
+                        const j = JSON.parse(errText);
+                        if (j?.error?.message) detail = `${res.status}: ${j.error.message}`;
+                    } catch (e) {}
+                    showPlayerToast(`⚠️ Liked Songs error (${detail})`, true);
                 }
             } catch (err) {
                 updateSaveButtonUI(prevSaved);
