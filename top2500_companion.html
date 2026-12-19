@@ -859,6 +859,7 @@
             cursor: pointer;
             transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .transport-btn svg {
@@ -2582,46 +2583,51 @@
         }
 
         let isTransportBusy = false;
+        let lastTransportAt = 0;
         window.spotifyTransport = async function(action) {
-            if (isTransportBusy) return;
-            if (!localStorage.getItem('sp_refresh_token')) {
-                showPlayerToast('🔐 Please connect Spotify to control playback.', true, true);
-                return;
-            }
-            const token = await getValidAccessToken();
-            if (!token) {
-                showPlayerToast('🔐 Spotify session expired — please reconnect.', true, true);
-                return;
-            }
-
-            let method = 'POST';
-            let endpoint = '';
-            let nextPlayingState = isTrackPlaying;
-
-            if (action === 'previous') {
-                method = 'POST';
-                endpoint = 'https://api.spotify.com/v1/me/player/previous';
-            } else if (action === 'next') {
-                method = 'POST';
-                endpoint = 'https://api.spotify.com/v1/me/player/next';
-            } else if (action === 'toggle') {
-                method = 'PUT';
-                if (isTrackPlaying) {
-                    endpoint = 'https://api.spotify.com/v1/me/player/pause';
-                    nextPlayingState = false;
-                } else {
-                    endpoint = 'https://api.spotify.com/v1/me/player/play';
-                    nextPlayingState = true;
-                }
-            } else {
-                return;
-            }
-
+            const now = Date.now();
+            const minCooldown = (action === 'next' || action === 'previous') ? 900 : 350;
+            if (isTransportBusy || (now - lastTransportAt) < minCooldown) return;
+            // Lock synchronously BEFORE any await to prevent double-firing on iOS taps
             isTransportBusy = true;
+            lastTransportAt = now;
             const btns = document.querySelectorAll('.transport-btn');
             btns.forEach(b => { b.disabled = true; });
 
             try {
+                if (!localStorage.getItem('sp_refresh_token')) {
+                    showPlayerToast('🔐 Please connect Spotify to control playback.', true, true);
+                    return;
+                }
+                const token = await getValidAccessToken();
+                if (!token) {
+                    showPlayerToast('🔐 Spotify session expired — please reconnect.', true, true);
+                    return;
+                }
+
+                let method = 'POST';
+                let endpoint = '';
+                let nextPlayingState = isTrackPlaying;
+
+                if (action === 'previous') {
+                    method = 'POST';
+                    endpoint = 'https://api.spotify.com/v1/me/player/previous';
+                } else if (action === 'next') {
+                    method = 'POST';
+                    endpoint = 'https://api.spotify.com/v1/me/player/next';
+                } else if (action === 'toggle') {
+                    method = 'PUT';
+                    if (isTrackPlaying) {
+                        endpoint = 'https://api.spotify.com/v1/me/player/pause';
+                        nextPlayingState = false;
+                    } else {
+                        endpoint = 'https://api.spotify.com/v1/me/player/play';
+                        nextPlayingState = true;
+                    }
+                } else {
+                    return;
+                }
+
                 const res = await fetch(endpoint, {
                     method,
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -2634,10 +2640,7 @@
                         const statusText = document.getElementById('playingStatusText');
                         if (statusText) statusText.textContent = isTrackPlaying ? 'Now Playing' : 'Paused';
                     }
-                    setTimeout(() => fetchCurrentlyPlaying(), 550);
-                    if (action === 'next' || action === 'previous') {
-                        setTimeout(() => fetchCurrentlyPlaying(), 1400);
-                    }
+                    setTimeout(() => fetchCurrentlyPlaying(), 650);
                     return;
                 }
 
@@ -2658,7 +2661,7 @@
                 setTimeout(() => {
                     btns.forEach(b => { b.disabled = false; });
                     isTransportBusy = false;
-                }, 250);
+                }, (action === 'next' || action === 'previous') ? 750 : 300);
             }
         };
 

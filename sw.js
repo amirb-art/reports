@@ -1,5 +1,5 @@
 // Spotify All-Time 2500 Companion - Service Worker
-const CACHE_NAME = 'top2500-companion-v1';
+const CACHE_NAME = 'top2500-companion-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -10,7 +10,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Let network requests pass through with standard cache fallback
+  // Never intercept non-GET or cross-origin API calls (e.g. Spotify POST /player/next)
+  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
+    return;
+  }
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
