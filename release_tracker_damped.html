@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.0.1</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.1.0</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -119,7 +119,7 @@
                     <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-6 rounded-xl border border-amber-300 shadow-sm text-center transition hover:shadow-md">
                         <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
                             <span>🎯</span>
-                            <span>Top 2,500 All-Time Entry: 733,000,000</span>
+                            <span id="milestoneTop2500Title">Top 2,500 All-Time Entry: Loading...</span>
                         </div>
                         <p id="statMilestone733Date" class="text-2xl md:text-3xl font-extrabold text-amber-800">---</p>
                         <p id="statMilestone733Details" class="text-xs text-amber-700 font-medium mt-1"></p>
@@ -184,7 +184,7 @@
                             🔍 14D Back + 21D Ahead
                         </button>
                         <button type="button" id="btnZoom733m" onclick="setChartRange('733m')" class="px-3 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">
-                            🎯 To 733M
+                            🎯 To Top 2,500
                         </button>
                         <button type="button" id="btnZoom1b" onclick="setChartRange('1b')" class="px-3 py-1.5 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">
                             🚀 To 1B
@@ -205,7 +205,7 @@
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Actual Streams</span>
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-purple-600 border-dashed inline-block"></span> Damped Trend Forecast (21D)</span>
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-emerald-600 border-dotted inline-block"></span> Extended Milestone Trajectory</span>
-                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-amber-500 border-dashed inline-block"></span> 733M Threshold</span>
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-amber-500 border-dashed inline-block"></span> <span id="legendTop2500Label">Top 2,500 Threshold</span></span>
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-rose-600 border-dashed inline-block"></span> 1B Target</span>
                 </div>
 
@@ -616,7 +616,7 @@
                 return null;
             }
 
-            const milestone733 = estimateMilestone(733_000_000);
+            const milestone733 = estimateMilestone(TOP2500_THRESHOLD);
             const milestone1B = estimateMilestone(1_000_000_000);
 
             return {
@@ -761,12 +761,12 @@
                     badge.innerText = `Level: ${formatNumber(dampedModel.level)}/d | Trend: ${dampedModel.trend >= 0 ? '+' : ''}${formatNumber(dampedModel.trend)}/d | φ: ${dampedModel.phi}`;
                 }
 
-                // 733M Milestone
+                // Dynamic Top 2,500 Entry Milestone
                 if (dampedModel.milestone733) {
                     const m733 = dampedModel.milestone733;
                     if (m733.reached) {
                         document.getElementById('statMilestone733Date').innerText = 'Milestone Reached! 🎉';
-                        document.getElementById('statMilestone733Details').innerText = 'Track has already surpassed 733M streams';
+                        document.getElementById('statMilestone733Details').innerText = `Track has already surpassed ${getTop2500ShortLabel()} (Top 2,500)`;
                     } else {
                         document.getElementById('statMilestone733Date').innerText = formatShortDate(m733.date);
                         document.getElementById('statMilestone733Details').innerText = `In ~${m733.days.toFixed(1)} days (${formatNumber(m733.remaining)} streams remaining)`;
@@ -882,8 +882,8 @@
                 if (dampedModel.milestone733 && !dampedModel.milestone733.reached) {
                     milestonePoints.push({
                         x: dampedModel.milestone733.date,
-                        y: 733_000_000,
-                        customLabel: `733M (${formatShortDate(dampedModel.milestone733.date)})`,
+                        y: TOP2500_THRESHOLD,
+                        customLabel: `${getTop2500ShortLabel()} (${formatShortDate(dampedModel.milestone733.date)})`,
                         pointColor: '#d97706'
                     });
                 }
@@ -898,8 +898,8 @@
                 }
 
                 const chartMaxMs = lastTimeMs + maxDaysNeeded * 24 * 3600 * 1000;
-                line733M.push({ x: new Date(firstTimeMs), y: 733_000_000 });
-                line733M.push({ x: new Date(chartMaxMs), y: 733_000_000 });
+                line733M.push({ x: new Date(firstTimeMs), y: TOP2500_THRESHOLD });
+                line733M.push({ x: new Date(chartMaxMs), y: TOP2500_THRESHOLD });
 
                 line1B.push({ x: new Date(firstTimeMs), y: 1_000_000_000 });
                 line1B.push({ x: new Date(chartMaxMs), y: 1_000_000_000 });
@@ -949,7 +949,7 @@
                             datalabels: { display: false }
                         },
                         {
-                            label: 'Milestones (+21D / 733M / 1B)',
+                            label: `Milestones (+21D / ${getTop2500ShortLabel()} / 1B)`,
                             data: milestonePoints,
                             type: 'scatter',
                             backgroundColor: ctx => ctx.raw && ctx.raw.pointColor ? ctx.raw.pointColor : '#9333ea',
@@ -971,7 +971,7 @@
                             }
                         },
                         {
-                            label: 'Top 2,500 Threshold (733M)',
+                            label: `Top 2,500 Threshold (${getTop2500ShortLabel()})`,
                             data: line733M,
                             borderColor: '#f59e0b',
                             borderWidth: 1.8,
@@ -1293,9 +1293,54 @@
         document.getElementById('timeInput').addEventListener('focus', stopLiveTimeUpdate);
         document.getElementById('timeInput').addEventListener('blur', startLiveTimeUpdate);
 
-        window.onload = () => {
+        // Dynamic Top 2,500 All-Time Entry Threshold (synced live from top2500_data.json)
+        let TOP2500_THRESHOLD = 737_000_000;
+        let TOP2500_ENTRY_SONG = '';
+
+        function getTop2500ShortLabel() {
+            return `${(TOP2500_THRESHOLD / 1_000_000).toFixed(1)}M`;
+        }
+
+        function updateTop2500ThresholdUI() {
+            const shortLbl = getTop2500ShortLabel();
+            const titleEl = document.getElementById('milestoneTop2500Title');
+            if (titleEl) {
+                titleEl.innerText = `Top 2,500 All-Time Entry (Live): ${formatNumber(TOP2500_THRESHOLD)}`;
+            }
+            const btnEl = document.getElementById('btnZoom733m');
+            if (btnEl) {
+                btnEl.innerText = `🎯 To ${shortLbl}`;
+            }
+            const legEl = document.getElementById('legendTop2500Label');
+            if (legEl) {
+                legEl.innerText = `Top 2,500 (${shortLbl})`;
+            }
+        }
+
+        async function loadDynamicTop2500Threshold() {
+            try {
+                const resp = await fetch(`top2500_data.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (resp.ok) {
+                    const list = await resp.json();
+                    if (Array.isArray(list) && list.length > 0) {
+                        const rank2500 = list.find(x => Number(x.rank) === 2500)
+                            || list[Math.min(2499, list.length - 1)];
+                        if (rank2500 && Number(rank2500.streams) > 0) {
+                            TOP2500_THRESHOLD = Number(rank2500.streams);
+                            TOP2500_ENTRY_SONG = rank2500.title ? `${rank2500.artist} - ${rank2500.title}` : '';
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not load live top2500_data.json threshold, using fallback:', err);
+            }
+            updateTop2500ThresholdUI();
+        }
+
+        window.onload = async () => {
             setCurrentTimeInput();
             startLiveTimeUpdate();
+            await loadDynamicTop2500Threshold();
             loadTracksCatalog();
         };
     </script>
