@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.1.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.1.1</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -1323,11 +1323,14 @@
                 if (resp.ok) {
                     const list = await resp.json();
                     if (Array.isArray(list) && list.length > 0) {
-                        const rank2500 = list.find(x => Number(x.rank) === 2500)
-                            || list[Math.min(2499, list.length - 1)];
-                        if (rank2500 && Number(rank2500.streams) > 0) {
-                            TOP2500_THRESHOLD = Number(rank2500.streams);
-                            TOP2500_ENTRY_SONG = rank2500.title ? `${rank2500.artist} - ${rank2500.title}` : '';
+                        // Use the last official Kworb songs.html track (exclude supplemental yearly-toplist tail)
+                        const officialList = list.filter(x => !x.supp);
+                        const cutoffRow = officialList.length > 0
+                            ? officialList[officialList.length - 1]
+                            : (list.find(x => Number(x.rank) === 2500) || list[list.length - 1]);
+                        if (cutoffRow && Number(cutoffRow.streams) > 0) {
+                            TOP2500_THRESHOLD = Number(cutoffRow.streams);
+                            TOP2500_ENTRY_SONG = cutoffRow.title ? `${cutoffRow.artist} - ${cutoffRow.title}` : '';
                         }
                     }
                 }
