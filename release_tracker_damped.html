@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.1.1</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.2.0</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -590,25 +590,30 @@
                 return Math.round(lastTotal + cumulativeAdded);
             }
 
-            function estimateMilestone(targetStreams) {
+            function estimateMilestone(targetStreams, dailyTargetGrowth = 0) {
                 if (lastTotal >= targetStreams) {
-                    return { reached: true, days: 0, date: new Date(lastTimeMs), remaining: 0 };
+                    return { reached: true, days: 0, date: new Date(lastTimeMs), remaining: 0, crossingStreams: targetStreams };
                 }
                 let acc = lastTotal;
                 let day = 0;
                 const MAX_DAYS = 1500;
-                while (acc < targetStreams && day < MAX_DAYS) {
+                while (day < MAX_DAYS) {
                     day += 1;
                     const dayRate = predictDailyRateAtDay(day);
-                    if (acc + dayRate >= targetStreams) {
-                        const frac = (targetStreams - acc) / dayRate;
+                    const targetPrev = targetStreams + dailyTargetGrowth * (day - 1);
+                    const targetCurr = targetStreams + dailyTargetGrowth * day;
+                    if (acc + dayRate >= targetCurr) {
+                        const netRate = Math.max(1, dayRate - dailyTargetGrowth);
+                        const frac = Math.max(0, Math.min(1, (targetPrev - acc) / netRate));
                         const exactDays = (day - 1) + frac;
                         const estDate = new Date(lastTimeMs + exactDays * 24 * 3600 * 1000);
+                        const crossingStreams = Math.round(targetStreams + dailyTargetGrowth * exactDays);
                         return {
                             reached: false,
                             days: exactDays,
                             date: estDate,
-                            remaining: targetStreams - lastTotal
+                            remaining: Math.max(0, crossingStreams - lastTotal),
+                            crossingStreams
                         };
                     }
                     acc += dayRate;
@@ -616,8 +621,8 @@
                 return null;
             }
 
-            const milestone733 = estimateMilestone(TOP2500_THRESHOLD);
-            const milestone1B = estimateMilestone(1_000_000_000);
+            const milestone733 = estimateMilestone(TOP2500_THRESHOLD, TOP2500_DAILY_GROWTH);
+            const milestone1B = estimateMilestone(1_000_000_000, 0);
 
             return {
                 phi, level: l, trend: b,
@@ -769,7 +774,8 @@
                         document.getElementById('statMilestone733Details').innerText = `Track has already surpassed ${getTop2500ShortLabel()} (Top 2,500)`;
                     } else {
                         document.getElementById('statMilestone733Date').innerText = formatShortDate(m733.date);
-                        document.getElementById('statMilestone733Details').innerText = `In ~${m733.days.toFixed(1)} days (${formatNumber(m733.remaining)} streams remaining)`;
+                        const projLbl = m733.crossingStreams ? ` • projected cutoff: ${formatNumber(m733.crossingStreams)}` : '';
+                        document.getElementById('statMilestone733Details').innerText = `In ~${m733.days.toFixed(1)} days (${formatNumber(m733.remaining)} remaining${projLbl})`;
                     }
                 } else {
                     document.getElementById('statMilestone733Date').innerText = 'Long-Term Horizon';
@@ -880,10 +886,11 @@
                 });
 
                 if (dampedModel.milestone733 && !dampedModel.milestone733.reached) {
+                    const crossY = dampedModel.milestone733.crossingStreams || TOP2500_THRESHOLD;
                     milestonePoints.push({
                         x: dampedModel.milestone733.date,
-                        y: TOP2500_THRESHOLD,
-                        customLabel: `${getTop2500ShortLabel()} (${formatShortDate(dampedModel.milestone733.date)})`,
+                        y: crossY,
+                        customLabel: `Top 2,500 ${(crossY / 1e6).toFixed(1)}M (${formatShortDate(dampedModel.milestone733.date)})`,
                         pointColor: '#d97706'
                     });
                 }
@@ -898,8 +905,10 @@
                 }
 
                 const chartMaxMs = lastTimeMs + maxDaysNeeded * 24 * 3600 * 1000;
+                const futureHorizonDays = Math.max(0, (chartMaxMs - lastTimeMs) / (24 * 3600 * 1000));
                 line733M.push({ x: new Date(firstTimeMs), y: TOP2500_THRESHOLD });
-                line733M.push({ x: new Date(chartMaxMs), y: TOP2500_THRESHOLD });
+                line733M.push({ x: new Date(lastTimeMs), y: TOP2500_THRESHOLD });
+                line733M.push({ x: new Date(chartMaxMs), y: Math.round(TOP2500_THRESHOLD + TOP2500_DAILY_GROWTH * futureHorizonDays) });
 
                 line1B.push({ x: new Date(firstTimeMs), y: 1_000_000_000 });
                 line1B.push({ x: new Date(chartMaxMs), y: 1_000_000_000 });
@@ -1293,8 +1302,9 @@
         document.getElementById('timeInput').addEventListener('focus', stopLiveTimeUpdate);
         document.getElementById('timeInput').addEventListener('blur', startLiveTimeUpdate);
 
-        // Dynamic Top 2,500 All-Time Entry Threshold (synced live from top2500_data.json)
-        let TOP2500_THRESHOLD = 737_000_000;
+        // Dynamic Top 2,500 All-Time Entry Threshold (synced live from top2500_data.json + moving +300K/day crawl)
+        let TOP2500_THRESHOLD = 738_700_000;
+        const TOP2500_DAILY_GROWTH = 300_000; // Empirical ~300K/day climb of #2,500 cutoff
         let TOP2500_ENTRY_SONG = '';
 
         function getTop2500ShortLabel() {
@@ -1305,7 +1315,7 @@
             const shortLbl = getTop2500ShortLabel();
             const titleEl = document.getElementById('milestoneTop2500Title');
             if (titleEl) {
-                titleEl.innerText = `Top 2,500 All-Time Entry (Live): ${formatNumber(TOP2500_THRESHOLD)}`;
+                titleEl.innerText = `Top 2,500 Entry (Live +300K/d): ${formatNumber(TOP2500_THRESHOLD)}`;
             }
             const btnEl = document.getElementById('btnZoom733m');
             if (btnEl) {
