@@ -550,6 +550,18 @@
             text-shadow: 0 0 15px rgba(245, 166, 35, 0.3);
         }
 
+        .rank-sep {
+            color: rgba(255, 255, 255, 0.32);
+            font-weight: 500;
+            margin: 0 6px;
+            text-shadow: none;
+        }
+
+        .rank-pop {
+            color: #38bdf8;
+            text-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+        }
+
         .rank-unranked {
             font-size: 15px !important;
             line-height: 1.35 !important;
@@ -1435,7 +1447,7 @@
         <!-- Metric Showcase -->
         <div class="rank-showcase">
             <div class="stat-box">
-                <div class="stat-label">🏆 All-Time Rank</div>
+                <div class="stat-label">🏆 All-Time Streams / Popularity Rank</div>
                 <div id="rankValue" class="stat-value rank-gold">--</div>
                 <div id="milestoneBadge" class="billion-badge" style="display:none;"></div>
             </div>
@@ -2344,7 +2356,7 @@
                 activeLiveLookupKey = null;
                 currentDisplayedStreams = matched.streams;
                 rankEl.classList.remove("rank-unranked");
-                rankEl.textContent = `#${matched.rank}`;
+                rankEl.innerHTML = formatDualRankHtml(matched);
                 totalStreamsEl.textContent = formatNumber(matched.streams);
                 dailyStreamsEl.textContent = `+${formatNumber(matched.daily)}/day`;
                 setLifetimeAvgBadge(matched.streams, effRelDate, effRelPrec);
@@ -3057,7 +3069,9 @@
             const item = (window.TOP_2500_DATA || []).find(t => t.rank === rank);
             if (!item) return;
 
-            document.getElementById('rankValue').textContent = `#${item.rank}`;
+            const rankEl = document.getElementById('rankValue');
+            rankEl.classList.remove("rank-unranked");
+            rankEl.innerHTML = formatDualRankHtml(item);
             document.getElementById('totalStreamsValue').textContent = formatNumber(item.streams);
             document.getElementById('dailyStreamsValue').textContent = `+${formatNumber(item.daily)}/day`;
             document.getElementById('trackTitle').textContent = item.title;
@@ -3128,6 +3142,27 @@
             if (setupBtn) setupBtn.style.display = 'inline-flex';
         }
 
+        // Compute Popularity Rank (Daily Streams DESC, matching the Twin Popular Playlist)
+        function computePopularityRanks() {
+            const data = window.TOP_2500_DATA || [];
+            if (!data.length) return;
+            const sorted = [...data].sort(
+                (a, b) => (Number(b.daily) || 0) - (Number(a.daily) || 0) || (Number(b.streams) || 0) - (Number(a.streams) || 0)
+            );
+            sorted.forEach((track, idx) => {
+                track.popRank = idx + 1;
+            });
+        }
+
+        function formatDualRankHtml(track) {
+            if (!track) return '--';
+            const popRank = track.popRank;
+            if (popRank) {
+                return `#${track.rank}<span class="rank-sep">/</span><span class="rank-pop" title="Daily Popularity Rank (out of 2,500)">#${popRank}</span>`;
+            }
+            return `#${track.rank}`;
+        }
+
         // Fallback dataset loader if embedded array is empty
         async function ensureDatasetLoaded() {
             if (!window.TOP_2500_DATA || window.TOP_2500_DATA.length === 0) {
@@ -3141,6 +3176,7 @@
                     console.warn("Could not load external top2500_data.json:", e);
                 }
             }
+            computePopularityRanks();
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
