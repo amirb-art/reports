@@ -2203,10 +2203,19 @@
 
             const relDate = new Date(year, month - 1, day);
             const now = new Date();
-            const ageDays = Math.max(1, Math.floor((now.getTime() - relDate.getTime()) / 86400000));
+            const SPOTIFY_LAUNCH_MS = new Date(2008, 9, 7).getTime(); // Oct 7, 2008
+            const isPreSpotify = relDate.getTime() < SPOTIFY_LAUNCH_MS;
+            const effectiveStartMs = isPreSpotify ? SPOTIFY_LAUNCH_MS : relDate.getTime();
+            const ageDays = Math.max(1, Math.floor((now.getTime() - effectiveStartMs) / 86400000));
             const avgPerDay = Math.round(totalStreams / ageDays);
 
-            avgEl.innerHTML = `<span>📊 Lifetime Avg:</span> <span>${formatNumber(avgPerDay)}/day</span>`;
+            if (isPreSpotify) {
+                avgEl.title = `Average daily streams since Spotify's launch (Oct 7, 2008 — ${formatNumber(ageDays)} days ago)`;
+                avgEl.innerHTML = `<span>📊 Spotify Era Avg:</span> <span>${formatNumber(avgPerDay)}/day</span>`;
+            } else {
+                avgEl.title = `Average daily streams since release (${formatNumber(ageDays)} days)`;
+                avgEl.innerHTML = `<span>📊 Lifetime Avg:</span> <span>${formatNumber(avgPerDay)}/day</span>`;
+            }
             avgEl.style.display = "inline-flex";
         }
 
