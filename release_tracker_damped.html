@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.3.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.4.0</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -984,10 +984,8 @@
                 }
 
                 const chartMaxMs = lastTimeMs + maxDaysNeeded * 24 * 3600 * 1000;
-                const futureHorizonDays = Math.max(0, (chartMaxMs - lastTimeMs) / (24 * 3600 * 1000));
-                line733M.push({ x: new Date(firstTimeMs), y: TOP2500_THRESHOLD });
-                line733M.push({ x: new Date(lastTimeMs), y: TOP2500_THRESHOLD });
-                line733M.push({ x: new Date(chartMaxMs), y: Math.round(TOP2500_THRESHOLD + TOP2500_DAILY_GROWTH * futureHorizonDays) });
+                const stepSeries = buildTop2500StepSeries(firstTimeMs, chartMaxMs, lastTimeMs);
+                for (const pt of stepSeries) line733M.push(pt);
 
                 line1B.push({ x: new Date(firstTimeMs), y: 1_000_000_000 });
                 line1B.push({ x: new Date(chartMaxMs), y: 1_000_000_000 });
@@ -1059,12 +1057,17 @@
                             }
                         },
                         {
-                            label: `Top 2,500 Threshold (${getTop2500ShortLabel()})`,
+                            label: `Top 2,500 Cutoff (28D Steps • +${((TOP2500_DAILY_GROWTH * 28) / 1e6).toFixed(1)}M/28d)`,
                             data: line733M,
+                            stepped: 'after',
                             borderColor: '#f59e0b',
-                            borderWidth: 1.8,
-                            borderDash: [6, 6],
-                            pointRadius: 0,
+                            borderWidth: 2.2,
+                            borderDash: [6, 4],
+                            pointRadius: ctx => (ctx.dataIndex === line733M.length - 1 ? 0 : 3.2),
+                            pointBackgroundColor: ctx => (line733M[ctx.dataIndex]?.isProjected ? '#fbbf24' : '#d97706'),
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1,
+                            pointHoverRadius: 6,
                             fill: false,
                             datalabels: { display: false }
                         },
@@ -1113,6 +1116,14 @@
                             padding: 12,
                             callbacks: {
                                 label: context => {
+                                    const raw = context.raw || {};
+                                    if (context.datasetIndex === 4 && context.parsed.y !== null) {
+                                        const kind = raw.isProjected ? 'Projected' : 'Measured';
+                                        const deltaPart = (typeof raw.stepDelta === 'number' && raw.stepDelta !== 0)
+                                            ? ` (${raw.stepDelta > 0 ? '+' : ''}${(raw.stepDelta / 1e6).toFixed(1)}M / 28d)`
+                                            : '';
+                                        return `Top 2,500 Cutoff (${kind}): ${formatNumber(context.parsed.y)}${deltaPart}`;
+                                    }
                                     let label = context.dataset.label || '';
                                     if (label) label += ': ';
                                     if (context.parsed.y !== null) label += formatNumber(context.parsed.y);
@@ -2036,10 +2047,11 @@
         document.getElementById('timeInput').addEventListener('focus', stopLiveTimeUpdate);
         document.getElementById('timeInput').addEventListener('blur', startLiveTimeUpdate);
 
-        // Dynamic Top 2,500 All-Time Entry Threshold (synced live from top2500_data.json + moving +300K/day crawl)
-        let TOP2500_THRESHOLD = 738_700_000;
-        const TOP2500_DAILY_GROWTH = 300_000; // Empirical ~300K/day climb of #2,500 cutoff
+        // Dynamic Top 2,500 All-Time Entry Threshold (live history + 28-day empirical staircase)
+        let TOP2500_THRESHOLD = 739_896_002;
+        let TOP2500_DAILY_GROWTH = 300_000; // Refined automatically from top2500_cutoff_history.json
         let TOP2500_ENTRY_SONG = '';
+        let TOP2500_CUTOFF_HISTORY = [];
 
         function getTop2500ShortLabel() {
             return `${(TOP2500_THRESHOLD / 1_000_000).toFixed(1)}M`;
@@ -2047,9 +2059,11 @@
 
         function updateTop2500ThresholdUI() {
             const shortLbl = getTop2500ShortLabel();
+            const perDayK = Math.round(TOP2500_DAILY_GROWTH / 1000);
+            const per28dM = ((TOP2500_DAILY_GROWTH * 28) / 1_000_000).toFixed(1);
             const titleEl = document.getElementById('milestoneTop2500Title');
             if (titleEl) {
-                titleEl.innerText = `Top 2,500 Entry (Live +300K/d): ${formatNumber(TOP2500_THRESHOLD)}`;
+                titleEl.innerText = `Top 2,500 Entry (Live +${perDayK}K/d): ${formatNumber(TOP2500_THRESHOLD)}`;
             }
             const btnEl = document.getElementById('btnZoom733m');
             if (btnEl) {
@@ -2057,8 +2071,101 @@
             }
             const legEl = document.getElementById('legendTop2500Label');
             if (legEl) {
-                legEl.innerText = `Top 2,500 (${shortLbl})`;
+                legEl.innerText = `Top 2,500 (28D Steps • +${per28dM}M/28d)`;
             }
+        }
+
+        function buildTop2500StepSeries(chartFirstMs, chartMaxMs, lastTimeMs) {
+            const STEP_MS = 28 * 86400000;
+            const out = [];
+
+            if (Array.isArray(TOP2500_CUTOFF_HISTORY) && TOP2500_CUTOFF_HISTORY.length >= 2) {
+                const firstRec = TOP2500_CUTOFF_HISTORY[0];
+                const latestRec = TOP2500_CUTOFF_HISTORY[TOP2500_CUTOFF_HISTORY.length - 1];
+                const startMs = Math.max(chartFirstMs, firstRec.ms);
+
+                // Anchor 28-day step boundaries at latestRec.ms walking backward to startMs
+                const histBounds = [];
+                let t = latestRec.ms;
+                while (t > startMs) {
+                    histBounds.unshift(t);
+                    t -= STEP_MS;
+                }
+                if (histBounds.length === 0 || (histBounds[0] - startMs) >= 7 * 86400000) {
+                    histBounds.unshift(startMs);
+                } else {
+                    histBounds[0] = startMs;
+                }
+
+                const findMeasuredCutoffAt = targetMs => {
+                    let chosen = TOP2500_CUTOFF_HISTORY[0];
+                    for (const rec of TOP2500_CUTOFF_HISTORY) {
+                        if (rec.ms <= targetMs) chosen = rec;
+                        else break;
+                    }
+                    return chosen;
+                };
+
+                let prevY = null;
+                for (const bMs of histBounds) {
+                    const rec = findMeasuredCutoffAt(bMs);
+                    const y = rec.cutoff;
+                    out.push({
+                        x: new Date(bMs),
+                        y,
+                        isProjected: false,
+                        stepDelta: prevY !== null ? (y - prevY) : 0
+                    });
+                    prevY = y;
+                }
+
+                // Walk forward from latestRec.ms in 28-day projected steps up to chartMaxMs
+                for (let fMs = latestRec.ms + STEP_MS; fMs < chartMaxMs; fMs += STEP_MS) {
+                    const daysAhead = (fMs - latestRec.ms) / 86400000;
+                    const y = Math.round(latestRec.cutoff + TOP2500_DAILY_GROWTH * daysAhead);
+                    out.push({
+                        x: new Date(fMs),
+                        y,
+                        isProjected: true,
+                        stepDelta: prevY !== null ? (y - prevY) : 0
+                    });
+                    prevY = y;
+                }
+
+                // Closing point extending the final horizontal tread cleanly to chartMaxMs
+                if (out.length > 0 && out[out.length - 1].x.getTime() < chartMaxMs) {
+                    out.push({
+                        x: new Date(chartMaxMs),
+                        y: out[out.length - 1].y,
+                        isProjected: true,
+                        stepDelta: 0
+                    });
+                }
+                return out;
+            }
+
+            // Fallback when cutoff history JSON is unavailable
+            let prevY = null;
+            for (let fMs = lastTimeMs; fMs < chartMaxMs; fMs += STEP_MS) {
+                const daysAhead = (fMs - lastTimeMs) / 86400000;
+                const y = Math.round(TOP2500_THRESHOLD + TOP2500_DAILY_GROWTH * daysAhead);
+                out.push({
+                    x: new Date(fMs),
+                    y,
+                    isProjected: daysAhead > 0,
+                    stepDelta: prevY !== null ? (y - prevY) : 0
+                });
+                prevY = y;
+            }
+            if (out.length > 0 && out[out.length - 1].x.getTime() < chartMaxMs) {
+                out.push({
+                    x: new Date(chartMaxMs),
+                    y: out[out.length - 1].y,
+                    isProjected: true,
+                    stepDelta: 0
+                });
+            }
+            return out;
         }
 
         async function loadDynamicTop2500Threshold() {
@@ -2080,6 +2187,35 @@
                 }
             } catch (err) {
                 console.warn('Could not load live top2500_data.json threshold, using fallback:', err);
+            }
+
+            try {
+                const hResp = await fetch(`top2500_cutoff_history.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (hResp.ok) {
+                    const rawHist = await hResp.json();
+                    if (Array.isArray(rawHist) && rawHist.length > 0) {
+                        TOP2500_CUTOFF_HISTORY = rawHist
+                            .map(r => {
+                                const dt = new Date(`${r.date}T03:00:00`);
+                                return { date: r.date, ms: dt.getTime(), cutoff: Number(r.cutoff) };
+                            })
+                            .filter(r => !isNaN(r.ms) && r.cutoff > 0)
+                            .sort((a, b) => a.ms - b.ms);
+                        if (TOP2500_CUTOFF_HISTORY.length >= 2) {
+                            const firstRec = TOP2500_CUTOFF_HISTORY[0];
+                            const latestRec = TOP2500_CUTOFF_HISTORY[TOP2500_CUTOFF_HISTORY.length - 1];
+                            if (latestRec.cutoff >= TOP2500_THRESHOLD) {
+                                TOP2500_THRESHOLD = latestRec.cutoff;
+                            }
+                            const spanDays = (latestRec.ms - firstRec.ms) / 86400000;
+                            if (spanDays >= 7 && latestRec.cutoff > firstRec.cutoff) {
+                                TOP2500_DAILY_GROWTH = Math.round((latestRec.cutoff - firstRec.cutoff) / spanDays);
+                            }
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not load top2500_cutoff_history.json, using projected steps:', err);
             }
             updateTop2500ThresholdUI();
         }
