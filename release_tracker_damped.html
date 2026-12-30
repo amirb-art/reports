@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.5.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.5.1</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -2136,9 +2136,26 @@
                 }
                 return;
             }
-            section.classList.remove('hidden');
 
             const latest = series[series.length - 1];
+
+            // Only show Safety Margin chart for tracks already inside Top 2,500,
+            // within 150M streams of the cutoff, or projected to cross within 1 year.
+            const dampedModel = fitDampedTrendModel(dataPoints);
+            const m2500 = dampedModel && dampedModel.milestone733;
+            const withinOneYear = Boolean(m2500 && (m2500.reached || m2500.days <= 365));
+            const nearOrInside = (latest.margin >= -150_000_000) || series.some(p => p.margin >= 0);
+            if (!(withinOneYear || nearOrInside)) {
+                section.classList.add('hidden');
+                if (top2500MarginChart) {
+                    top2500MarginChart.destroy();
+                    top2500MarginChart = null;
+                }
+                return;
+            }
+
+            section.classList.remove('hidden');
+
             const fmtSignedM = val => `${val >= 0 ? '+' : ''}${(val / 1e6).toFixed(2)}M`;
 
             // 1. Current Margin KPI
