@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.2.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.3.0</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -267,6 +267,85 @@
                                 −
                             </button>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1B Milestone Convergence & Uncertainty Map -->
+            <div id="convergence1BSection" class="hidden bg-white p-4 md:p-6 rounded-xl border border-rose-200 shadow-sm mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3 border-b border-rose-100">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <span>🎯</span>
+                            <span>1B Milestone Convergence &amp; Uncertainty Map</span>
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Historical daily 1B ETA replay • Recency-weighted density heatmap &amp; rolling convergence funnel</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200 text-xs font-semibold">
+                            <span class="text-gray-500 px-1.5">Window:</span>
+                            <button type="button" id="btnConv30d" onclick="setConvergenceWindow('30d')" class="px-2.5 py-1 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">30D</button>
+                            <button type="button" id="btnConv60d" onclick="setConvergenceWindow('60d')" class="px-2.5 py-1 rounded-md transition bg-rose-600 text-white font-bold shadow-sm">60D</button>
+                            <button type="button" id="btnConv90d" onclick="setConvergenceWindow('90d')" class="px-2.5 py-1 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">90D</button>
+                            <button type="button" id="btnConvAll" onclick="setConvergenceWindow('all')" class="px-2.5 py-1 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">All</button>
+                        </div>
+                        <button type="button" id="btnConvRecency" onclick="toggleConvergenceRecency()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100" title="Give higher weight to more recent daily forecasts">
+                            ⏱ Recency Weight: ON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 KPI Summary Pills -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div class="bg-gradient-to-br from-rose-50 to-orange-50 p-4 rounded-xl border border-rose-200 text-center">
+                        <p class="text-xs font-bold text-rose-700 uppercase tracking-wide mb-1">🔥 Peak Convergence (Hotspot)</p>
+                        <p id="convPeakDate" class="text-2xl font-extrabold text-rose-800">---</p>
+                        <p id="convPeakSub" class="text-xs text-rose-600 font-medium mt-0.5">—</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 p-4 rounded-xl border border-indigo-200 text-center">
+                        <p class="text-xs font-bold text-indigo-700 uppercase tracking-wide mb-1">⚖️ Smoothed Consensus (14D Median)</p>
+                        <p id="convMedianDate" class="text-2xl font-extrabold text-indigo-800">---</p>
+                        <p id="convMedianSub" class="text-xs text-indigo-600 font-medium mt-0.5">—</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-slate-50 to-gray-50 p-4 rounded-xl border border-slate-200 text-center">
+                        <p class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">📏 80% Convergence Window</p>
+                        <p id="convBandRange" class="text-lg md:text-xl font-extrabold text-slate-800">---</p>
+                        <p id="convBandSpread" class="text-xs text-slate-600 font-medium mt-0.5">—</p>
+                    </div>
+                </div>
+
+                <!-- Part 1: 1D Convergence Heat Strip -->
+                <div class="relative mb-6 bg-slate-50 rounded-xl p-3 md:p-4 border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                        <span class="text-xs font-bold text-slate-700">Convergence Density Strip <span class="font-normal text-slate-500">(Cool Blue = Sparse Outliers → Blazing Red = Peak Convergence)</span></span>
+                        <span id="convHeatHoverInfo" class="text-xs font-mono text-slate-600">Hover over strip to inspect date density</span>
+                    </div>
+                    <canvas id="convergenceHeatCanvas" class="w-full block" style="height:150px; cursor:crosshair;"></canvas>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mt-2 pt-2 border-t border-slate-200 text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="font-medium text-blue-900">Cool / Sparse</span>
+                            <span class="inline-block w-32 md:w-44 h-2.5 rounded-full border border-slate-300" style="background: linear-gradient(90deg, #1e3a8a 0%, #0284c7 25%, #10b981 48%, #facc15 68%, #f97316 84%, #dc2626 100%);"></span>
+                            <span class="font-medium text-red-700">Hot / Convergence</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="inline-flex items-center gap-1 font-semibold text-rose-700">🔥 Peak Hotspot</span>
+                            <span class="inline-flex items-center gap-1 font-semibold text-indigo-700">📍 Today's ETA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Part 2: Convergence Trajectory & Uncertainty Funnel Chart -->
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <h4 class="text-sm font-bold text-gray-800">📉 Forecast Trajectory &amp; Uncertainty Funnel Over Time</h4>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+                            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-slate-400 inline-block"></span> Daily Raw ETA</span>
+                            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-rose-600 inline-block" style="height:3px;"></span> 14D Rolling Median</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3 rounded-sm bg-rose-200 border border-rose-300 inline-block"></span> 20%–80% Uncertainty Band</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-80 relative">
+                        <canvas id="convergenceFunnelChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -1270,9 +1349,664 @@
             reader.readAsText(file);
         }
 
+        // =========================================================================
+        // 1B Milestone Convergence & Uncertainty Map (Heat Strip + Rolling Funnel)
+        // =========================================================================
+        let convergenceFunnelChart = null;
+        let convergenceWindowMode = '60d';
+        let convergenceRecencyWeighted = true;
+        let cached1BHistory = [];
+        let lastHeatRenderMeta = null;
+        let convHeatEventsBound = false;
+
+        function formatMonthDay(ms) {
+            return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function formatMonthDayYear(ms) {
+            return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function computeWeightedQuantile(items, q) {
+            // items: [{ val, w }]
+            if (!items || items.length === 0) return null;
+            const sorted = [...items].sort((a, b) => a.val - b.val);
+            const totalW = sorted.reduce((acc, it) => acc + it.w, 0);
+            if (totalW <= 0) return sorted[Math.floor(sorted.length / 2)].val;
+            const target = q * totalW;
+            let cum = 0;
+            for (let i = 0; i < sorted.length; i++) {
+                cum += sorted[i].w;
+                if (cum >= target) return sorted[i].val;
+            }
+            return sorted[sorted.length - 1].val;
+        }
+
+        function computeSimpleQuantile(sortedVals, q) {
+            if (!sortedVals || sortedVals.length === 0) return null;
+            if (sortedVals.length === 1) return sortedVals[0];
+            const pos = (sortedVals.length - 1) * q;
+            const lo = Math.floor(pos);
+            const hi = Math.ceil(pos);
+            if (lo === hi) return sortedVals[lo];
+            return sortedVals[lo] + (pos - lo) * (sortedVals[hi] - sortedVals[lo]);
+        }
+
+        function computeHistorical1BForecasts(points) {
+            if (!Array.isArray(points) || points.length < 15) return [];
+            const sorted = [...points].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+
+            // Deduplicate to 1 snapshot per calendar day (latest snapshot of that day)
+            const byDay = new Map();
+            for (const p of sorted) {
+                const dt = new Date(p.datetime);
+                if (isNaN(dt.getTime())) continue;
+                const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                byDay.set(key, { ms: dt.getTime(), streams: Number(p.streams) });
+            }
+            const dailyPts = Array.from(byDay.values()).sort((a, b) => a.ms - b.ms);
+            if (dailyPts.length < 16) return [];
+
+            // Precompute daily rates between consecutive days
+            const dayRates = new Array(dailyPts.length).fill(null);
+            for (let i = 1; i < dailyPts.length; i++) {
+                const dtDays = (dailyPts[i].ms - dailyPts[i - 1].ms) / 86400000;
+                if (dtDays > 0) {
+                    const r = (dailyPts[i].streams - dailyPts[i - 1].streams) / dtDays;
+                    if (r > 0) dayRates[i] = r;
+                }
+            }
+
+            const TARGET = 1_000_000_000;
+            const phi = 0.85;
+            const MAX_DAYS = 1500;
+            const phiSums = new Array(MAX_DAYS + 1).fill(0);
+            for (let h = 1; h <= MAX_DAYS; h++) {
+                phiSums[h] = phiSums[h - 1] + Math.pow(phi, h);
+            }
+
+            const hist = [];
+            for (let i = 14; i < dailyPts.length; i++) {
+                const obsMs = dailyPts[i].ms;
+                const lastTotal = dailyPts[i].streams;
+                if (lastTotal >= TARGET) {
+                    hist.push({ obsMs, predMs: obsMs, reached: true });
+                    continue;
+                }
+                const windowRates = [];
+                for (let j = Math.max(1, i - 13); j <= i; j++) {
+                    if (dayRates[j] !== null && dayRates[j] > 0) {
+                        windowRates.push(dayRates[j]);
+                    }
+                }
+                if (windowRates.length < 2) continue;
+
+                const n = windowRates.length;
+                const meanX = (n - 1) / 2;
+                let sumY = 0;
+                for (let k = 0; k < n; k++) sumY += windowRates[k];
+                const meanY = sumY / n;
+                let num = 0, den = 0;
+                for (let k = 0; k < n; k++) {
+                    const dx = k - meanX;
+                    num += dx * (windowRates[k] - meanY);
+                    den += dx * dx;
+                }
+                const b = den > 0 ? (num / den) : 0;
+                const l = windowRates[n - 1];
+                const minRate = Math.min(...windowRates);
+                const maxRate = Math.max(...windowRates);
+                const minFloor = Math.max(0, minRate * 0.1);
+                const maxCeiling = Math.max(maxRate * 1.5, l * 1.6);
+
+                let acc = lastTotal;
+                let predMs = null;
+                for (let day = 1; day <= MAX_DAYS; day++) {
+                    const dr = Math.min(maxCeiling, Math.max(minFloor, l + b * phiSums[day]));
+                    if (acc + dr >= TARGET) {
+                        const frac = Math.max(0, Math.min(1, (TARGET - acc) / Math.max(1, dr)));
+                        predMs = obsMs + ((day - 1) + frac) * 86400000;
+                        break;
+                    }
+                    acc += dr;
+                }
+                if (predMs !== null) {
+                    hist.push({ obsMs, predMs, reached: false });
+                }
+            }
+
+            // Precompute rolling 14-day median & 20%-80% uncertainty band
+            for (let k = 0; k < hist.length; k++) {
+                const start = Math.max(0, k - 13);
+                const vals = hist.slice(start, k + 1).map(h => h.predMs).sort((a, b) => a - b);
+                hist[k].rollingMedianMs = computeSimpleQuantile(vals, 0.5);
+                hist[k].rollingP20Ms = computeSimpleQuantile(vals, 0.2);
+                hist[k].rollingP80Ms = computeSimpleQuantile(vals, 0.8);
+            }
+            return hist;
+        }
+
+        function thermalRgbAt(t) {
+            // t in [0, 1]: Cool Blue -> Cyan -> Emerald -> Yellow -> Orange -> Blazing Red
+            const stops = [
+                { p: 0.00, c: [30, 58, 138] },   // #1e3a8a
+                { p: 0.25, c: [2, 132, 199] },   // #0284c7
+                { p: 0.48, c: [16, 185, 129] },  // #10b981
+                { p: 0.68, c: [250, 204, 21] },  // #facc15
+                { p: 0.84, c: [249, 115, 22] },  // #f97316
+                { p: 1.00, c: [220, 38, 38] }    // #dc2626
+            ];
+            const clamped = Math.max(0, Math.min(1, t));
+            for (let i = 1; i < stops.length; i++) {
+                if (clamped <= stops[i].p) {
+                    const f = (clamped - stops[i - 1].p) / (stops[i].p - stops[i - 1].p);
+                    const r = Math.round(stops[i - 1].c[0] + f * (stops[i].c[0] - stops[i - 1].c[0]));
+                    const g = Math.round(stops[i - 1].c[1] + f * (stops[i].c[1] - stops[i - 1].c[1]));
+                    const b = Math.round(stops[i - 1].c[2] + f * (stops[i].c[2] - stops[i - 1].c[2]));
+                    return `rgb(${r}, ${g}, ${b})`;
+                }
+            }
+            return 'rgb(220, 38, 38)';
+        }
+
+        function drawConvergenceHeatStrip(meta, hoverX = null) {
+            const canvas = document.getElementById('convergenceHeatCanvas');
+            if (!canvas || !meta) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const cssW = canvas.clientWidth || canvas.parentElement.clientWidth || 720;
+            const cssH = 150;
+            canvas.width = Math.round(cssW * dpr);
+            canvas.height = Math.round(cssH * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssW, cssH);
+
+            const padL = 22;
+            const padR = 22;
+            const barW = Math.max(100, cssW - padL - padR);
+            const barY = 34;
+            const barH = 62;
+            const radius = 10;
+            const { bins, axisMinMs, axisMaxMs, peakMs, todayMs, weightedItems } = meta;
+            const rangeMs = Math.max(86400000, axisMaxMs - axisMinMs);
+
+            const xForMs = ms => padL + ((ms - axisMinMs) / rangeMs) * barW;
+
+            // Clip rounded rect for thermal heat bar
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(padL + radius, barY);
+            ctx.lineTo(padL + barW - radius, barY);
+            ctx.quadraticCurveTo(padL + barW, barY, padL + barW, barY + radius);
+            ctx.lineTo(padL + barW, barY + barH - radius);
+            ctx.quadraticCurveTo(padL + barW, barY + barH, padL + barW - radius, barY + barH);
+            ctx.lineTo(padL + radius, barY + barH);
+            ctx.quadraticCurveTo(padL, barY + barH, padL, barY + barH - radius);
+            ctx.lineTo(padL, barY + radius);
+            ctx.quadraticCurveTo(padL, barY, padL + radius, barY);
+            ctx.closePath();
+            ctx.clip();
+
+            // Paint continuous thermal gradient slices
+            const nBins = bins.length;
+            const sliceW = barW / nBins;
+            for (let i = 0; i < nBins; i++) {
+                ctx.fillStyle = thermalRgbAt(bins[i]);
+                ctx.fillRect(padL + i * sliceW, barY, sliceW + 1, barH);
+            }
+
+            // Rug ticks along bottom inside edge for each historical forecast
+            const maxW = Math.max(...weightedItems.map(it => it.w), 0.0001);
+            for (const it of weightedItems) {
+                const rx = xForMs(it.val);
+                if (rx >= padL && rx <= padL + barW) {
+                    const alpha = 0.14 + 0.45 * (it.w / maxW);
+                    ctx.strokeStyle = `rgba(15, 23, 42, ${alpha.toFixed(2)})`;
+                    ctx.lineWidth = 1.25;
+                    ctx.beginPath();
+                    ctx.moveTo(rx, barY + barH - 9);
+                    ctx.lineTo(rx, barY + barH);
+                    ctx.stroke();
+                }
+            }
+
+            // Sleek white KDE density silhouette curve (colorblind-friendly!)
+            ctx.beginPath();
+            for (let i = 0; i < nBins; i++) {
+                const cx = padL + ((i + 0.5) / nBins) * barW;
+                const cy = barY + barH - 10 - bins[i] * (barH - 18);
+                if (i === 0) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+            }
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+
+            // Crisp border around heat bar
+            ctx.beginPath();
+            ctx.moveTo(padL + radius, barY);
+            ctx.lineTo(padL + barW - radius, barY);
+            ctx.quadraticCurveTo(padL + barW, barY, padL + barW, barY + radius);
+            ctx.lineTo(padL + barW, barY + barH - radius);
+            ctx.quadraticCurveTo(padL + barW, barY + barH, padL + barW - radius, barY + barH);
+            ctx.lineTo(padL + radius, barY + barH);
+            ctx.quadraticCurveTo(padL, barY + barH, padL, barY + barH - radius);
+            ctx.lineTo(padL, barY + radius);
+            ctx.quadraticCurveTo(padL, barY, padL + radius, barY);
+            ctx.closePath();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Helper to draw non-overlapping marker pill
+            function drawMarkerPill(x, text, bgColor, textColor, placeBelow = false) {
+                ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+                const tw = ctx.measureText(text).width;
+                const pw = tw + 14;
+                const ph = 20;
+                const px = Math.max(4, Math.min(cssW - pw - 4, x - pw / 2));
+                const py = placeBelow ? (barY + barH + 6) : 6;
+                ctx.fillStyle = bgColor;
+                ctx.beginPath();
+                const r = 6;
+                ctx.moveTo(px + r, py);
+                ctx.lineTo(px + pw - r, py);
+                ctx.quadraticCurveTo(px + pw, py, px + pw, py + r);
+                ctx.lineTo(px + pw, py + ph - r);
+                ctx.quadraticCurveTo(px + pw, py + ph, px + pw - r, py + ph);
+                ctx.lineTo(px + r, py + ph);
+                ctx.quadraticCurveTo(px, py + ph, px, py + ph - r);
+                ctx.lineTo(px, py + r);
+                ctx.quadraticCurveTo(px, py, px + r, py);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = textColor;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, px + pw / 2, py + ph / 2 + 0.5);
+            }
+
+            // Peak Hotspot Marker
+            const peakX = Math.max(padL, Math.min(padL + barW, xForMs(peakMs)));
+            ctx.save();
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(peakX, barY);
+            ctx.lineTo(peakX, barY + barH);
+            ctx.stroke();
+            ctx.restore();
+
+            // Today's ETA Marker (place label below bar if close to Peak so pills never collide)
+            const todayX = Math.max(padL, Math.min(padL + barW, xForMs(todayMs)));
+            const markersTooClose = Math.abs(todayX - peakX) < 118;
+            ctx.strokeStyle = '#312e81';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(todayX, barY - 2);
+            ctx.lineTo(todayX, barY + barH + 2);
+            ctx.stroke();
+
+            // Solid white dot on Today marker center
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#312e81';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(todayX, barY + barH / 2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            drawMarkerPill(peakX, `🔥 Peak: ${formatMonthDay(peakMs)}`, '#b91c1c', '#ffffff', false);
+            drawMarkerPill(todayX, `📍 Today: ${formatMonthDay(todayMs)}`, '#312e81', '#ffffff', markersTooClose);
+
+            // X-axis date ticks below bar
+            const numTicks = Math.max(4, Math.min(9, Math.floor(barW / 95)));
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const tickY = barY + barH + (markersTooClose ? 32 : 12);
+            for (let t = 0; t <= numTicks; t++) {
+                const frac = t / numTicks;
+                const tx = padL + frac * barW;
+                const tMs = axisMinMs + frac * rangeMs;
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(tx, barY + barH);
+                ctx.lineTo(tx, barY + barH + 4);
+                ctx.stroke();
+                ctx.fillText(formatMonthDay(tMs), tx, tickY);
+            }
+
+            // Optional hover crosshair
+            if (hoverX !== null && hoverX >= padL && hoverX <= padL + barW) {
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(hoverX, barY);
+                ctx.lineTo(hoverX, barY + barH);
+                ctx.stroke();
+            }
+
+            // Store geometry for hover hit testing
+            lastHeatRenderMeta.geom = { padL, barW, rangeMs, axisMinMs, nBins };
+        }
+
+        function bindConvergenceHeatEvents() {
+            if (convHeatEventsBound) return;
+            const canvas = document.getElementById('convergenceHeatCanvas');
+            if (!canvas) return;
+            convHeatEventsBound = true;
+
+            canvas.addEventListener('mousemove', e => {
+                if (!lastHeatRenderMeta || !lastHeatRenderMeta.geom) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const { padL, barW, rangeMs, axisMinMs, nBins } = lastHeatRenderMeta.geom;
+                const frac = Math.max(0, Math.min(1, (x - padL) / barW));
+                const dateMs = axisMinMs + frac * rangeMs;
+                const binIdx = Math.max(0, Math.min(nBins - 1, Math.floor(frac * nBins)));
+                const heatPct = Math.round((lastHeatRenderMeta.bins[binIdx] || 0) * 100);
+                const nearbyCount = lastHeatRenderMeta.weightedItems.filter(
+                    it => Math.abs(it.val - dateMs) <= 3 * 86400000
+                ).length;
+
+                const infoEl = document.getElementById('convHeatHoverInfo');
+                if (infoEl) {
+                    infoEl.textContent = `${formatMonthDayYear(dateMs)} • Heat: ${heatPct}% • ${nearbyCount} forecasts within ±3d`;
+                }
+                drawConvergenceHeatStrip(lastHeatRenderMeta, Math.max(padL, Math.min(padL + barW, x)));
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                const infoEl = document.getElementById('convHeatHoverInfo');
+                if (infoEl) infoEl.textContent = 'Hover over strip to inspect date density';
+                if (lastHeatRenderMeta) drawConvergenceHeatStrip(lastHeatRenderMeta, null);
+            });
+
+            window.addEventListener('resize', () => {
+                if (lastHeatRenderMeta) drawConvergenceHeatStrip(lastHeatRenderMeta, null);
+            });
+        }
+
+        function renderConvergenceFunnelChart(slice) {
+            const canvas = document.getElementById('convergenceFunnelChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (convergenceFunnelChart) {
+                convergenceFunnelChart.destroy();
+                convergenceFunnelChart = null;
+            }
+            if (!slice || slice.length < 2) return;
+
+            const rawPts = slice.map(h => ({ x: new Date(h.obsMs), y: h.predMs }));
+            const medPts = slice.map(h => ({ x: new Date(h.obsMs), y: h.rollingMedianMs }));
+            const p20Pts = slice.map(h => ({ x: new Date(h.obsMs), y: h.rollingP20Ms }));
+            const p80Pts = slice.map(h => ({ x: new Date(h.obsMs), y: h.rollingP80Ms }));
+
+            const allYs = slice.flatMap(h => [h.predMs, h.rollingP20Ms, h.rollingP80Ms]).sort((a, b) => a - b);
+            const yLow = convergenceWindowMode === 'all'
+                ? computeSimpleQuantile(allYs, 0.02)
+                : allYs[0];
+            const yHigh = convergenceWindowMode === 'all'
+                ? computeSimpleQuantile(allYs, 0.98)
+                : allYs[allYs.length - 1];
+            const yPad = Math.max(4 * 86400000, (yHigh - yLow) * 0.1);
+            const singleYear = new Date(yLow).getFullYear() === new Date(yHigh).getFullYear();
+
+            convergenceFunnelChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: '80th Percentile',
+                            data: p80Pts,
+                            borderColor: 'rgba(244, 63, 94, 0.3)',
+                            borderWidth: 1,
+                            borderDash: [3, 3],
+                            pointRadius: 0,
+                            pointHoverRadius: 0,
+                            fill: false,
+                            tension: 0.25,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: '20%–80% Uncertainty Band',
+                            data: p20Pts,
+                            borderColor: 'rgba(244, 63, 94, 0.3)',
+                            backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                            borderWidth: 1,
+                            borderDash: [3, 3],
+                            pointRadius: 0,
+                            pointHoverRadius: 0,
+                            fill: '-1',
+                            tension: 0.25,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: 'Daily Raw 1B Forecast',
+                            data: rawPts,
+                            borderColor: 'rgba(100, 116, 139, 0.55)',
+                            backgroundColor: 'rgba(100, 116, 139, 0.65)',
+                            borderWidth: 1.5,
+                            pointRadius: slice.length <= 65 ? 2.5 : 0,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.15,
+                            datalabels: { display: false }
+                        },
+                        {
+                            label: '14D Rolling Median (Smoothed)',
+                            data: medPts,
+                            borderColor: '#e11d48',
+                            backgroundColor: '#e11d48',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            fill: false,
+                            tension: 0.25,
+                            datalabels: { display: false }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            callbacks: {
+                                title: items => items.length ? `Observed: ${formatMonthDayYear(items[0].parsed.x)}` : '',
+                                label: ctx => {
+                                    if (ctx.datasetIndex === 0) return null;
+                                    if (ctx.datasetIndex === 1) {
+                                        const idx = ctx.dataIndex;
+                                        const lo = p20Pts[idx]?.y;
+                                        const hi = p80Pts[idx]?.y;
+                                        if (!lo || !hi) return null;
+                                        const spread = ((hi - lo) / 86400000 / 2).toFixed(1);
+                                        return `20%–80% Band: ${formatMonthDay(lo)} – ${formatMonthDay(hi)} (±${spread}d)`;
+                                    }
+                                    return `${ctx.dataset.label}: ${formatMonthDayYear(ctx.parsed.y)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                tooltipFormat: 'MMM d, yyyy',
+                                displayFormats: { day: 'MMM d', week: 'MMM d', month: 'MMM yyyy' }
+                            },
+                            grid: { display: false },
+                            title: { display: true, text: 'Observation Date (When Forecast Was Made)', color: '#64748b', font: { size: 11, weight: '600' } }
+                        },
+                        y: {
+                            type: 'linear',
+                            min: yLow - yPad,
+                            max: yHigh + yPad,
+                            grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                            ticks: {
+                                callback: val => singleYear ? formatMonthDay(val) : formatMonthDayYear(val),
+                                color: '#475569',
+                                font: { size: 11 }
+                            },
+                            title: { display: true, text: 'Predicted 1B Crossing Date', color: '#64748b', font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderConvergence1B() {
+            const section = document.getElementById('convergence1BSection');
+            if (!section) return;
+
+            if (!cached1BHistory || cached1BHistory.length < 5) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+
+            const latestObsMs = cached1BHistory[cached1BHistory.length - 1].obsMs;
+            const winDaysMap = { '30d': 30, '60d': 60, '90d': 90, 'all': null };
+            const winDays = winDaysMap[convergenceWindowMode];
+
+            let slice = cached1BHistory;
+            if (winDays !== null) {
+                const cutoffMs = latestObsMs - winDays * 86400000;
+                const filtered = cached1BHistory.filter(h => h.obsMs >= cutoffMs);
+                slice = filtered.length >= 5 ? filtered : cached1BHistory.slice(-Math.min(10, cached1BHistory.length));
+            }
+
+            const halfLifeScale = convergenceWindowMode === '30d' ? 14
+                : convergenceWindowMode === '60d' ? 25
+                : convergenceWindowMode === '90d' ? 35 : 50;
+
+            const weightedItems = slice.map(h => {
+                const ageDays = Math.max(0, (latestObsMs - h.obsMs) / 86400000);
+                const w = convergenceRecencyWeighted ? Math.exp(-ageDays / halfLifeScale) : 1.0;
+                return { val: h.predMs, w, obsMs: h.obsMs };
+            });
+
+            const todayMs = slice[slice.length - 1].predMs;
+            const p2 = computeWeightedQuantile(weightedItems, 0.02);
+            const p10 = computeWeightedQuantile(weightedItems, 0.10);
+            const p25 = computeWeightedQuantile(weightedItems, 0.25);
+            const p75 = computeWeightedQuantile(weightedItems, 0.75);
+            const p90 = computeWeightedQuantile(weightedItems, 0.90);
+            const p98 = computeWeightedQuantile(weightedItems, 0.98);
+            const minPred = Math.min(...weightedItems.map(it => it.val));
+            const maxPred = Math.max(...weightedItems.map(it => it.val));
+
+            let axisMinMs, axisMaxMs;
+            if (convergenceWindowMode === 'all') {
+                axisMinMs = Math.min(p2, todayMs) - 5 * 86400000;
+                axisMaxMs = Math.max(p98, todayMs) + 5 * 86400000;
+            } else {
+                axisMinMs = minPred - 4 * 86400000;
+                axisMaxMs = maxPred + 4 * 86400000;
+            }
+            if (axisMaxMs - axisMinMs < 14 * 86400000) {
+                const mid = (axisMinMs + axisMaxMs) / 2;
+                axisMinMs = mid - 7 * 86400000;
+                axisMaxMs = mid + 7 * 86400000;
+            }
+
+            // Adaptive Gaussian KDE bandwidth
+            const iqrDays = Math.max(4, ((p75 ?? maxPred) - (p25 ?? minPred)) / 86400000);
+            const sigmaDays = Math.max(3, Math.min(12, iqrDays * 0.45));
+            const sigmaMs = sigmaDays * 86400000;
+            const N_BINS = 240;
+            const bins = new Array(N_BINS).fill(0);
+            const rangeMs = axisMaxMs - axisMinMs;
+
+            let maxDensity = 0;
+            let peakIdx = 0;
+            for (let i = 0; i < N_BINS; i++) {
+                const x = axisMinMs + ((i + 0.5) / N_BINS) * rangeMs;
+                let density = 0;
+                for (let j = 0; j < weightedItems.length; j++) {
+                    const z = (x - weightedItems[j].val) / sigmaMs;
+                    density += weightedItems[j].w * Math.exp(-0.5 * z * z);
+                }
+                bins[i] = density;
+                if (density > maxDensity) {
+                    maxDensity = density;
+                    peakIdx = i;
+                }
+            }
+            if (maxDensity > 0) {
+                for (let i = 0; i < N_BINS; i++) bins[i] /= maxDensity;
+            }
+            const peakMs = axisMinMs + ((peakIdx + 0.5) / N_BINS) * rangeMs;
+
+            // Update KPI Summary Pills
+            const latestMedianMs = slice[slice.length - 1].rollingMedianMs;
+            const deltaFromToday = Math.round((todayMs - peakMs) / 86400000);
+            const deltaLabel = deltaFromToday === 0
+                ? "Today's ETA sits right on peak"
+                : `Today is ${Math.abs(deltaFromToday)}d ${deltaFromToday > 0 ? 'later' : 'earlier'} than peak`;
+            const spreadDays = (((p90 ?? maxPred) - (p10 ?? minPred)) / 86400000 / 2).toFixed(1);
+
+            document.getElementById('convPeakDate').innerText = formatMonthDayYear(peakMs);
+            document.getElementById('convPeakSub').innerText = `${slice.length} daily forecasts • ${deltaLabel}`;
+            document.getElementById('convMedianDate').innerText = formatMonthDayYear(latestMedianMs);
+            document.getElementById('convMedianSub').innerText = convergenceRecencyWeighted ? 'Recency-weighted heat enabled' : 'Equal-weight history';
+            document.getElementById('convBandRange').innerText = `${formatMonthDay(p10)} – ${formatMonthDay(p90)}`;
+            document.getElementById('convBandSpread').innerText = `±${spreadDays} days spread (80% interval)`;
+
+            // Render Heat Strip & Funnel Chart
+            lastHeatRenderMeta = { bins, axisMinMs, axisMaxMs, peakMs, todayMs, weightedItems };
+            bindConvergenceHeatEvents();
+            drawConvergenceHeatStrip(lastHeatRenderMeta, null);
+            renderConvergenceFunnelChart(slice);
+        }
+
+        function setConvergenceWindow(mode) {
+            convergenceWindowMode = mode;
+            const btnIds = { '30d': 'btnConv30d', '60d': 'btnConv60d', '90d': 'btnConv90d', 'all': 'btnConvAll' };
+            for (const [key, id] of Object.entries(btnIds)) {
+                const el = document.getElementById(id);
+                if (!el) continue;
+                el.className = key === mode
+                    ? 'px-2.5 py-1 rounded-md transition bg-rose-600 text-white font-bold shadow-sm'
+                    : 'px-2.5 py-1 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200';
+            }
+            renderConvergence1B();
+        }
+
+        function toggleConvergenceRecency() {
+            convergenceRecencyWeighted = !convergenceRecencyWeighted;
+            const btn = document.getElementById('btnConvRecency');
+            if (btn) {
+                btn.textContent = convergenceRecencyWeighted ? '⏱ Recency Weight: ON' : '⏱ Recency Weight: OFF';
+                btn.className = convergenceRecencyWeighted
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition border bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition border bg-gray-100 text-gray-600 border-gray-300 hover:bg-gray-200';
+            }
+            renderConvergence1B();
+        }
+
+        function updateConvergence1BSection() {
+            cached1BHistory = computeHistorical1BForecasts(dataPoints);
+            renderConvergence1B();
+        }
+
         function updateUI() {
             updateStatsAndTable();
             updateChart();
+            updateConvergence1BSection();
         }
 
         function showMessage(elementId, message) {
