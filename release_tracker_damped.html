@@ -43,7 +43,7 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.4.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.5.0</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
         </div>
@@ -347,6 +347,48 @@
                     <div class="w-full h-80 relative">
                         <canvas id="convergenceFunnelChart"></canvas>
                     </div>
+                </div>
+            </div>
+
+            <!-- Top 2,500 Safety Margin Chart (Distance vs. Official #2,500 Cutoff) -->
+            <div id="top2500MarginSection" class="hidden bg-white p-4 md:p-6 rounded-xl border border-emerald-200 shadow-sm mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 pb-3 border-b border-emerald-100">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <span>🛡️</span>
+                            <span>Top 2,500 Safety Margin (Distance vs. Cutoff)</span>
+                        </h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Track Cumulative Streams minus Official Kworb #2,500 Cutoff • Above 0 = Safe inside Top 2,500 (Y-axis in 10M steps)</p>
+                    </div>
+                </div>
+
+                <!-- 3 KPI Summary Pills -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div id="marginCurrentCard" class="bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-xl border border-emerald-200 text-center">
+                        <p class="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-1">🛡️ Current Margin vs. #2,500</p>
+                        <p id="marginCurrentVal" class="text-2xl font-extrabold text-emerald-800">---</p>
+                        <p id="marginCurrentSub" class="text-xs text-emerald-600 font-medium mt-0.5">—</p>
+                    </div>
+                    <div id="marginNetPaceCard" class="bg-gradient-to-br from-indigo-50 to-blue-50 p-4 rounded-xl border border-indigo-200 text-center">
+                        <p class="text-xs font-bold text-indigo-700 uppercase tracking-wide mb-1">📈 Net Separation Pace (14D Avg)</p>
+                        <p id="marginNetPaceVal" class="text-2xl font-extrabold text-indigo-800">---</p>
+                        <p id="marginNetPaceSub" class="text-xs text-indigo-600 font-medium mt-0.5">—</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-xl border border-amber-200 text-center">
+                        <p class="text-xs font-bold text-amber-700 uppercase tracking-wide mb-1">🏆 Peak Safety Cushion</p>
+                        <p id="marginPeakVal" class="text-2xl font-extrabold text-amber-800">---</p>
+                        <p id="marginPeakSub" class="text-xs text-amber-600 font-medium mt-0.5">—</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 text-xs mb-3 pb-2 border-b border-gray-100">
+                    <span class="flex items-center gap-1.5 font-medium text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Above 0M (Safe inside Top 2,500)</span>
+                    <span class="flex items-center gap-1.5 font-medium text-rose-700"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Below 0M (Climbing to Top 2,500)</span>
+                    <span class="flex items-center gap-1.5 font-medium text-amber-700"><span class="w-4 h-0.5 border-t-2 border-amber-500 border-dashed inline-block"></span> 0M = Official #2,500 Cutoff</span>
+                </div>
+
+                <div class="w-full h-80 relative">
+                    <canvas id="top2500MarginChart"></canvas>
                 </div>
             </div>
 
@@ -1057,14 +1099,14 @@
                             }
                         },
                         {
-                            label: `Top 2,500 Cutoff (28D Steps • +${((TOP2500_DAILY_GROWTH * 28) / 1e6).toFixed(1)}M/28d)`,
+                            label: 'Top 2,500 Cutoff (28D Measured Steps)',
                             data: line733M,
                             stepped: 'after',
                             borderColor: '#f59e0b',
                             borderWidth: 2.2,
                             borderDash: [6, 4],
-                            pointRadius: ctx => (ctx.dataIndex === line733M.length - 1 ? 0 : 3.2),
-                            pointBackgroundColor: ctx => (line733M[ctx.dataIndex]?.isProjected ? '#fbbf24' : '#d97706'),
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#d97706',
                             pointBorderColor: '#ffffff',
                             pointBorderWidth: 1,
                             pointHoverRadius: 6,
@@ -2014,10 +2056,252 @@
             renderConvergence1B();
         }
 
+        // =========================================================================
+        // Top 2,500 Safety Margin Chart (Streams − Official #2,500 Cutoff)
+        // =========================================================================
+        let top2500MarginChart = null;
+
+        function computeTop2500MarginSeries(points) {
+            if (!Array.isArray(TOP2500_CUTOFF_HISTORY) || TOP2500_CUTOFF_HISTORY.length < 2) return [];
+            if (!Array.isArray(points) || points.length < 2) return [];
+
+            // Deduplicate track points to 1 snapshot per calendar day (latest snapshot of each day)
+            const trackByDate = new Map();
+            const sortedPts = [...points].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+            for (const p of sortedPts) {
+                const dt = new Date(p.datetime);
+                if (isNaN(dt.getTime())) continue;
+                const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                trackByDate.set(key, { ms: dt.getTime(), streams: Number(p.streams) });
+            }
+
+            const series = [];
+            const matchedDates = new Set();
+            for (const rec of TOP2500_CUTOFF_HISTORY) {
+                if (trackByDate.has(rec.date)) {
+                    const tp = trackByDate.get(rec.date);
+                    series.push({
+                        dateStr: rec.date,
+                        ms: tp.ms,
+                        streams: tp.streams,
+                        cutoff: rec.cutoff,
+                        margin: tp.streams - rec.cutoff
+                    });
+                    matchedDates.add(rec.date);
+                }
+            }
+
+            // Include latest track day if newer than last matched cutoff day (within 3 days)
+            const allTrackDates = Array.from(trackByDate.keys()).sort();
+            if (allTrackDates.length > 0) {
+                const latestTrackDate = allTrackDates[allTrackDates.length - 1];
+                const lastMatched = series.length > 0 ? series[series.length - 1].dateStr : '';
+                if (!matchedDates.has(latestTrackDate) && latestTrackDate > lastMatched) {
+                    const latestTp = trackByDate.get(latestTrackDate);
+                    let nearest = null;
+                    let bestDiffMs = Infinity;
+                    for (const rec of TOP2500_CUTOFF_HISTORY) {
+                        const diffMs = Math.abs(latestTp.ms - rec.ms);
+                        if (diffMs < bestDiffMs) {
+                            bestDiffMs = diffMs;
+                            nearest = rec;
+                        }
+                    }
+                    if (nearest && bestDiffMs <= 3 * 86400000) {
+                        series.push({
+                            dateStr: latestTrackDate,
+                            ms: latestTp.ms,
+                            streams: latestTp.streams,
+                            cutoff: nearest.cutoff,
+                            margin: latestTp.streams - nearest.cutoff
+                        });
+                    }
+                }
+            }
+
+            series.sort((a, b) => a.ms - b.ms);
+            return series;
+        }
+
+        function updateTop2500MarginSection() {
+            const section = document.getElementById('top2500MarginSection');
+            if (!section) return;
+
+            const series = computeTop2500MarginSeries(dataPoints);
+            if (!series || series.length < 2) {
+                section.classList.add('hidden');
+                if (top2500MarginChart) {
+                    top2500MarginChart.destroy();
+                    top2500MarginChart = null;
+                }
+                return;
+            }
+            section.classList.remove('hidden');
+
+            const latest = series[series.length - 1];
+            const fmtSignedM = val => `${val >= 0 ? '+' : ''}${(val / 1e6).toFixed(2)}M`;
+
+            // 1. Current Margin KPI
+            const curCard = document.getElementById('marginCurrentCard');
+            const curVal = document.getElementById('marginCurrentVal');
+            const curSub = document.getElementById('marginCurrentSub');
+            const isSafe = latest.margin >= 0;
+            curVal.innerText = fmtSignedM(latest.margin);
+            curSub.innerText = `${latest.margin >= 0 ? '+' : ''}${formatNumber(latest.margin)} streams (${latest.dateStr})`;
+            if (isSafe) {
+                curCard.className = 'bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-xl border border-emerald-200 text-center';
+                curVal.className = 'text-2xl font-extrabold text-emerald-800';
+                curSub.className = 'text-xs text-emerald-600 font-medium mt-0.5';
+            } else {
+                curCard.className = 'bg-gradient-to-br from-rose-50 to-pink-50 p-4 rounded-xl border border-rose-200 text-center';
+                curVal.className = 'text-2xl font-extrabold text-rose-800';
+                curSub.className = 'text-xs text-rose-600 font-medium mt-0.5';
+            }
+
+            // 2. 14-Day Net Separation Pace KPI
+            const targetRefMs = latest.ms - 14 * 86400000;
+            let ref = series[0];
+            let bestRefDiff = Math.abs(series[0].ms - targetRefMs);
+            for (const p of series) {
+                if (p === latest) continue;
+                const d = Math.abs(p.ms - targetRefMs);
+                if (d < bestRefDiff) {
+                    bestRefDiff = d;
+                    ref = p;
+                }
+            }
+            const dtDays = Math.max(0.5, (latest.ms - ref.ms) / 86400000);
+            const netPacePerDay = (latest.margin - ref.margin) / dtDays;
+            const paceCard = document.getElementById('marginNetPaceCard');
+            const paceVal = document.getElementById('marginNetPaceVal');
+            const paceSub = document.getElementById('marginNetPaceSub');
+            paceVal.innerText = `${fmtSignedM(netPacePerDay)} / day`;
+            if (netPacePerDay >= 0) {
+                paceCard.className = 'bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-xl border border-emerald-200 text-center';
+                paceVal.className = 'text-2xl font-extrabold text-emerald-800';
+                paceSub.className = 'text-xs text-emerald-700 font-medium mt-0.5';
+                paceSub.innerText = `Pulling away from cutoff ↑ (${Math.round(dtDays)}d window)`;
+            } else {
+                paceCard.className = 'bg-gradient-to-br from-rose-50 to-pink-50 p-4 rounded-xl border border-rose-200 text-center';
+                paceVal.className = 'text-2xl font-extrabold text-rose-800';
+                paceSub.className = 'text-xs text-rose-700 font-medium mt-0.5';
+                paceSub.innerText = `Cutoff catching up ↓ (${Math.round(dtDays)}d window)`;
+            }
+
+            // 3. Peak Safety Cushion KPI
+            let peakPt = series[0];
+            for (const p of series) {
+                if (p.margin > peakPt.margin) peakPt = p;
+            }
+            document.getElementById('marginPeakVal').innerText = fmtSignedM(peakPt.margin);
+            document.getElementById('marginPeakSub').innerText = `${peakPt.margin >= 0 ? 'Safe cushion on ' : 'Closest approach on '}${formatMonthDayYear(peakPt.ms)}`;
+
+            // Render Chart.js with Y-axis strictly in 10M stream increments
+            const canvas = document.getElementById('top2500MarginChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (top2500MarginChart) {
+                top2500MarginChart.destroy();
+                top2500MarginChart = null;
+            }
+
+            const minMargin = Math.min(...series.map(p => p.margin));
+            const maxMargin = Math.max(...series.map(p => p.margin));
+            const STEP_10M = 10_000_000;
+            const yMin = Math.floor(Math.min(minMargin, 0) / STEP_10M) * STEP_10M - (minMargin < 0 ? STEP_10M : 0);
+            const yMax = Math.ceil(Math.max(maxMargin, 0) / STEP_10M) * STEP_10M + STEP_10M;
+
+            top2500MarginChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: 'Safety Margin (Streams − Cutoff)',
+                        data: series.map(p => ({
+                            x: new Date(p.ms),
+                            y: p.margin,
+                            streams: p.streams,
+                            cutoff: p.cutoff,
+                            dateStr: p.dateStr
+                        })),
+                        borderColor: '#10b981',
+                        borderWidth: 2.8,
+                        tension: 0.2,
+                        fill: {
+                            target: 'origin',
+                            above: 'rgba(16, 185, 129, 0.20)',
+                            below: 'rgba(239, 68, 68, 0.14)'
+                        },
+                        segment: {
+                            borderColor: sctx => (sctx.p1.parsed.y >= 0 ? '#10b981' : '#ef4444')
+                        },
+                        pointRadius: series.length <= 90 ? 2.5 : 0,
+                        pointBackgroundColor: pctx => (pctx.raw && pctx.raw.y >= 0 ? '#10b981' : '#ef4444'),
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1,
+                        pointHoverRadius: 6,
+                        datalabels: { display: false }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 12,
+                            callbacks: {
+                                title: items => items.length ? formatMonthDayYear(items[0].parsed.x) : '',
+                                label: tctx => {
+                                    const raw = tctx.raw || {};
+                                    const sign = raw.y >= 0 ? '+' : '';
+                                    return [
+                                        `Margin: ${sign}${formatNumber(raw.y)} (${fmtSignedM(raw.y)})`,
+                                        `Track Streams: ${formatNumber(raw.streams || 0)}`,
+                                        `#2,500 Cutoff: ${formatNumber(raw.cutoff || 0)}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                tooltipFormat: 'MMM d, yyyy',
+                                displayFormats: { day: 'MMM d', week: 'MMM d', month: 'MMM yyyy' }
+                            },
+                            grid: { display: false },
+                            title: { display: true, text: 'Date', color: '#64748b', font: { size: 11, weight: '600' } }
+                        },
+                        y: {
+                            type: 'linear',
+                            min: yMin,
+                            max: yMax,
+                            ticks: {
+                                stepSize: 10_000_000,
+                                color: '#475569',
+                                font: { size: 11, weight: '600' },
+                                callback: val => val === 0 ? '0M (Cutoff)' : (val > 0 ? `+${Math.round(val / 1e6)}M` : `${Math.round(val / 1e6)}M`)
+                            },
+                            grid: {
+                                color: gctx => (gctx.tick && gctx.tick.value === 0 ? '#f59e0b' : 'rgba(148, 163, 184, 0.22)'),
+                                lineWidth: gctx => (gctx.tick && gctx.tick.value === 0 ? 2.5 : 1)
+                            },
+                            title: { display: true, text: 'Margin vs. #2,500 Cutoff (10M Steps)', color: '#64748b', font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
         function updateUI() {
             updateStatsAndTable();
             updateChart();
             updateConvergence1BSection();
+            updateTop2500MarginSection();
         }
 
         function showMessage(elementId, message) {
@@ -2071,7 +2355,7 @@
             }
             const legEl = document.getElementById('legendTop2500Label');
             if (legEl) {
-                legEl.innerText = `Top 2,500 (28D Steps • +${per28dM}M/28d)`;
+                legEl.innerText = 'Top 2,500 (28D Measured Steps)';
             }
         }
 
@@ -2084,7 +2368,7 @@
                 const latestRec = TOP2500_CUTOFF_HISTORY[TOP2500_CUTOFF_HISTORY.length - 1];
                 const startMs = Math.max(chartFirstMs, firstRec.ms);
 
-                // Anchor 28-day step boundaries at latestRec.ms walking backward to startMs
+                // Measured historical 28-day step boundaries only (stops cleanly at latestRec.ms)
                 const histBounds = [];
                 let t = latestRec.ms;
                 while (t > startMs) {
@@ -2118,53 +2402,16 @@
                     });
                     prevY = y;
                 }
-
-                // Walk forward from latestRec.ms in 28-day projected steps up to chartMaxMs
-                for (let fMs = latestRec.ms + STEP_MS; fMs < chartMaxMs; fMs += STEP_MS) {
-                    const daysAhead = (fMs - latestRec.ms) / 86400000;
-                    const y = Math.round(latestRec.cutoff + TOP2500_DAILY_GROWTH * daysAhead);
-                    out.push({
-                        x: new Date(fMs),
-                        y,
-                        isProjected: true,
-                        stepDelta: prevY !== null ? (y - prevY) : 0
-                    });
-                    prevY = y;
-                }
-
-                // Closing point extending the final horizontal tread cleanly to chartMaxMs
-                if (out.length > 0 && out[out.length - 1].x.getTime() < chartMaxMs) {
-                    out.push({
-                        x: new Date(chartMaxMs),
-                        y: out[out.length - 1].y,
-                        isProjected: true,
-                        stepDelta: 0
-                    });
-                }
                 return out;
             }
 
-            // Fallback when cutoff history JSON is unavailable
-            let prevY = null;
-            for (let fMs = lastTimeMs; fMs < chartMaxMs; fMs += STEP_MS) {
-                const daysAhead = (fMs - lastTimeMs) / 86400000;
-                const y = Math.round(TOP2500_THRESHOLD + TOP2500_DAILY_GROWTH * daysAhead);
-                out.push({
-                    x: new Date(fMs),
-                    y,
-                    isProjected: daysAhead > 0,
-                    stepDelta: prevY !== null ? (y - prevY) : 0
-                });
-                prevY = y;
-            }
-            if (out.length > 0 && out[out.length - 1].x.getTime() < chartMaxMs) {
-                out.push({
-                    x: new Date(chartMaxMs),
-                    y: out[out.length - 1].y,
-                    isProjected: true,
-                    stepDelta: 0
-                });
-            }
+            // Fallback when cutoff history JSON is unavailable: single measured point (no future projection)
+            out.push({
+                x: new Date(lastTimeMs),
+                y: TOP2500_THRESHOLD,
+                isProjected: false,
+                stepDelta: 0
+            });
             return out;
         }
 
