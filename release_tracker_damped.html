@@ -238,6 +238,12 @@
             background-color: rgba(15, 23, 42, 0.92) !important;
             border-color: #334155 !important;
         }
+        .theme-btn-active {
+            background-color: #ffffff !important;
+            color: #1e1b4b !important;
+            font-weight: 800;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
     </style>
 </head>
 <body class="min-h-screen p-3 md:p-8">
@@ -245,9 +251,9 @@
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
 
         <!-- Header -->
-        <div class="relative bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
-            <div class="flex justify-center md:justify-end mb-3 md:mb-0 md:absolute md:top-4 md:right-4">
-                <div class="inline-flex items-center gap-1 bg-black/25 backdrop-blur-sm p-1 rounded-full border border-white/20 text-xs font-bold shadow-sm" role="group" aria-label="Appearance theme">
+        <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 px-6 pt-4 pb-6 text-white text-center">
+            <div class="flex justify-center md:justify-end mb-3">
+                <div class="inline-flex items-center gap-1 bg-black/25 backdrop-blur-sm p-1 rounded-full border border-white/25 text-xs font-bold shadow-sm" role="group" aria-label="Appearance theme">
                     <button type="button" id="btnThemeAuto" onclick="setThemeMode('auto')" title="Follow OS Appearance" class="px-2.5 py-1 rounded-full transition text-white/85 hover:text-white">🖥️ Auto</button>
                     <button type="button" id="btnThemeDark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-2.5 py-1 rounded-full transition text-white/85 hover:text-white">🌙 Dark</button>
                     <button type="button" id="btnThemeLight" onclick="setThemeMode('light')" title="Light Mode" class="px-2.5 py-1 rounded-full transition text-white/85 hover:text-white">☀️ Light</button>
@@ -255,7 +261,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.7.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.7.1</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; Dynamic Milestone ETAs</p>
         </div>
@@ -735,7 +741,7 @@
             for (const [key, btn] of Object.entries(btns)) {
                 if (!btn) continue;
                 btn.className = key === themeMode
-                    ? 'px-2.5 py-1 rounded-full transition bg-white text-indigo-900 font-extrabold shadow-sm'
+                    ? 'px-2.5 py-1 rounded-full transition theme-btn-active'
                     : 'px-2.5 py-1 rounded-full transition text-white/85 hover:text-white hover:bg-white/10';
             }
         }
