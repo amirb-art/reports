@@ -43,9 +43,9 @@
         <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.5.1</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.6.0</span>
             </div>
-            <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; 1B Milestone ETAs</p>
+            <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; Dynamic Milestone ETAs</p>
         </div>
 
         <div class="p-4 md:p-6">
@@ -127,7 +127,7 @@
                     <div class="bg-gradient-to-br from-rose-50 to-pink-50 p-6 rounded-xl border border-rose-300 shadow-sm text-center transition hover:shadow-md">
                         <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
                             <span>🚀</span>
-                            <span>Billions Club Target: 1,000,000,000</span>
+                            <span id="milestoneTargetTitle">Billions Club Target: 1,000,000,000</span>
                         </div>
                         <p id="statMilestone1BDate" class="text-2xl md:text-3xl font-extrabold text-rose-800">---</p>
                         <p id="statMilestone1BDetails" class="text-xs text-rose-700 font-medium mt-1"></p>
@@ -205,8 +205,8 @@
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Actual Streams</span>
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-purple-600 border-dashed inline-block"></span> Damped Trend Forecast (21D)</span>
                     <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-emerald-600 border-dotted inline-block"></span> Extended Milestone Trajectory</span>
-                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-amber-500 border-dashed inline-block"></span> <span id="legendTop2500Label">Top 2,500 Threshold</span></span>
-                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-rose-600 border-dashed inline-block"></span> 1B Target</span>
+                    <span id="legendTop2500Item" class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-amber-500 border-dashed inline-block"></span> <span id="legendTop2500Label">Top 2,500 Threshold</span></span>
+                    <span class="flex items-center gap-1.5 font-medium"><span class="w-4 h-0.5 border-t-2 border-rose-600 border-dashed inline-block"></span> <span id="legendTargetLabel">1B Target</span></span>
                 </div>
 
                 <div class="w-full h-96 relative">
@@ -271,17 +271,23 @@
                 </div>
             </div>
 
-            <!-- 1B Milestone Convergence & Uncertainty Map -->
+            <!-- Dynamic Milestone Convergence & Uncertainty Map -->
             <div id="convergence1BSection" class="hidden bg-white p-4 md:p-6 rounded-xl border border-rose-200 shadow-sm mb-8">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3 border-b border-rose-100">
                     <div>
                         <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
                             <span>🎯</span>
-                            <span>1B Milestone Convergence &amp; Uncertainty Map</span>
+                            <span id="convSectionTitle">1B Milestone Convergence &amp; Uncertainty Map</span>
                         </h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Historical daily 1B ETA replay • Recency-weighted density heatmap &amp; rolling convergence funnel</p>
+                        <p id="convSectionSub" class="text-xs text-gray-500 mt-0.5">Historical daily 1B ETA replay • Recency-weighted density heatmap &amp; rolling convergence funnel • Auto-advances (~6M horizon) when reached</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-rose-50 px-2 py-1 rounded-lg border border-rose-200 text-xs font-semibold">
+                            <span class="text-rose-700">Target:</span>
+                            <select id="convTargetSelector" onchange="onConvergenceTargetChanged()" class="bg-white text-rose-800 font-bold text-xs px-2 py-1 rounded-md border border-rose-300 focus:ring-2 focus:ring-rose-400 outline-none cursor-pointer">
+                                <option value="auto">Auto (~6M)</option>
+                            </select>
+                        </div>
                         <div class="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200 text-xs font-semibold">
                             <span class="text-gray-500 px-1.5">Window:</span>
                             <button type="button" id="btnConv30d" onclick="setConvergenceWindow('30d')" class="px-2.5 py-1 rounded-md transition bg-white text-gray-700 hover:bg-gray-50 border border-gray-200">30D</button>
@@ -458,6 +464,125 @@
         let momentumChart = null;
         let liveClockInterval = null;
         let currentRangeMode = 'forecast';
+        let manualTargetOverride = null;
+        let activeMilestoneInfo = null;
+
+        // Clean industry milestone ladder (~6-month auto-selection + automatic rollover when reached)
+        const MILESTONE_LADDER = [
+            100_000, 250_000, 500_000,
+            1_000_000, 2_000_000, 3_000_000, 4_000_000, 5_000_000, 10_000_000,
+            15_000_000, 20_000_000, 25_000_000, 50_000_000, 75_000_000, 100_000_000,
+            150_000_000, 200_000_000, 250_000_000, 500_000_000, 750_000_000,
+            1_000_000_000, 1_250_000_000, 1_500_000_000, 2_000_000_000,
+            2_500_000_000, 3_000_000_000, 4_000_000_000, 5_000_000_000
+        ];
+        const ICONIC_MILESTONES = new Set([
+            1_000_000, 10_000_000, 50_000_000, 100_000_000,
+            500_000_000, 1_000_000_000, 2_000_000_000, 3_000_000_000
+        ]);
+
+        function formatMilestoneLabel(val) {
+            if (!val || val <= 0) return '—';
+            if (val >= 1_000_000_000) {
+                const n = val / 1_000_000_000;
+                return `${Number(n.toFixed(2))}B`;
+            }
+            if (val >= 1_000_000) {
+                const n = val / 1_000_000;
+                return `${Number(n.toFixed(2))}M`;
+            }
+            if (val >= 1_000) {
+                const n = val / 1_000;
+                return `${Number(n.toFixed(1))}K`;
+            }
+            return formatNumber(val);
+        }
+
+        function resolveActiveMilestone(dampedModel) {
+            if (!dampedModel || typeof dampedModel.estimateMilestone !== 'function') return null;
+            const currentStreams = Number(dampedModel.lastTotal || 0);
+
+            // Build candidate ladder strictly above currentStreams (auto-rolls forward once any target is crossed!)
+            const ladder = MILESTONE_LADDER.filter(m => m > currentStreams);
+            if (ladder.length < 4) {
+                let nextB = Math.ceil((currentStreams + 1) / 1_000_000_000) * 1_000_000_000;
+                while (ladder.length < 4) {
+                    if (!ladder.includes(nextB) && nextB > currentStreams) ladder.push(nextB);
+                    nextB += 500_000_000;
+                }
+            }
+
+            const candidates = [];
+            for (const m of ladder) {
+                const est = dampedModel.estimateMilestone(m, 0);
+                if (est && !est.reached) {
+                    candidates.push({ target: m, label: formatMilestoneLabel(m), estimate: est, days: est.days });
+                }
+            }
+
+            let autoChoice = null;
+            if (candidates.length > 0) {
+                // Rule 1: Never skip an upcoming iconic milestone (1M, 10M, 50M, 100M, 500M, 1B, 2B, 3B) within 21–270 days
+                const iconicSoon = candidates.filter(c => ICONIC_MILESTONES.has(c.target) && c.days >= 21 && c.days <= 270);
+                if (iconicSoon.length > 0) {
+                    autoChoice = iconicSoon.reduce((best, cur) =>
+                        Math.abs(Math.log(cur.days / 180)) < Math.abs(Math.log(best.days / 180)) ? cur : best
+                    );
+                } else {
+                    // Rule 2: Pick clean milestone closest (log-distance) to a 6-month (180-day) horizon
+                    const viable = candidates.filter(c => c.days >= 21);
+                    const pool = viable.length > 0 ? viable : candidates;
+                    autoChoice = pool.reduce((best, cur) =>
+                        Math.abs(Math.log(Math.max(1, cur.days) / 180)) < Math.abs(Math.log(Math.max(1, best.days) / 180)) ? cur : best
+                    );
+                }
+            } else {
+                const fallbackTarget = ladder[0] || 1_000_000_000;
+                autoChoice = { target: fallbackTarget, label: formatMilestoneLabel(fallbackTarget), estimate: null, days: null };
+            }
+
+            // Build 4–5 clean nearby target options for manual exploration
+            const optionSet = new Map();
+            const nearCands = candidates.filter(c => c.days >= 7).slice(0, 5);
+            for (const c of nearCands) optionSet.set(c.target, c);
+            if (!optionSet.has(autoChoice.target)) optionSet.set(autoChoice.target, autoChoice);
+            const options = Array.from(optionSet.values()).sort((a, b) => a.target - b.target);
+
+            // Apply manual override only if valid & still strictly ahead of currentStreams
+            let chosen = autoChoice;
+            let isAuto = true;
+            if (manualTargetOverride !== null && manualTargetOverride > currentStreams) {
+                const matched = candidates.find(c => c.target === manualTargetOverride);
+                if (matched) {
+                    chosen = matched;
+                    isAuto = false;
+                } else {
+                    manualTargetOverride = null;
+                }
+            } else if (manualTargetOverride !== null && manualTargetOverride <= currentStreams) {
+                // Previously selected manual target was just reached -> auto-advance!
+                manualTargetOverride = null;
+            }
+
+            return {
+                target: chosen.target,
+                label: chosen.label,
+                estimate: chosen.estimate,
+                days: chosen.days,
+                isAuto,
+                autoTarget: autoChoice.target,
+                autoLabel: autoChoice.label,
+                options
+            };
+        }
+
+        function isTop2500RelevantForTrack(dampedModel) {
+            if (!dampedModel) return false;
+            const total = Number(dampedModel.lastTotal || 0);
+            if (total >= 150_000_000) return true;
+            const m733 = dampedModel.milestone733;
+            return Boolean(m733 && (m733.reached || m733.days <= 1460));
+        }
 
         // =========================================================================
         // Formatting Helpers
@@ -531,6 +656,7 @@
                 dataPoints = parsed;
                 dataPoints.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
                 recalculateDeltas();
+                manualTargetOverride = null;
                 currentRangeMode = 'forecast';
                 updateZoomButtonStyles('forecast');
                 updateUI();
@@ -747,12 +873,14 @@
 
             return {
                 phi, level: l, trend: b,
+                lastTotal,
                 windowAvgDailyRate,
                 pred7d: predictStreamsAtDays(7),
                 pred14d: predictStreamsAtDays(14),
                 pred21d: predictStreamsAtDays(21),
                 predictStreamsAtDays,
                 predictDailyRateAtDay,
+                estimateMilestone,
                 milestone733,
                 milestone1B
             };
@@ -903,15 +1031,41 @@
                     document.getElementById('statMilestone733Details').innerText = '> 4 years at current pace';
                 }
 
-                // 1B Milestone
-                if (dampedModel.milestone1B) {
-                    const m1b = dampedModel.milestone1B;
-                    if (m1b.reached) {
-                        document.getElementById('statMilestone1BDate').innerText = 'Billions Club! 🏆';
-                        document.getElementById('statMilestone1BDetails').innerText = 'Track has already surpassed 1 Billion streams';
+                // Dynamic Realistic Milestone Target (~6M auto-selected, auto-advances when reached)
+                activeMilestoneInfo = resolveActiveMilestone(dampedModel);
+                const mTargetTitleEl = document.getElementById('milestoneTargetTitle');
+                const btnZoomTargetEl = document.getElementById('btnZoom1b');
+                const legendTargetEl = document.getElementById('legendTargetLabel');
+                const showTop2500 = isTop2500RelevantForTrack(dampedModel);
+                const btnZoom733El = document.getElementById('btnZoom733m');
+                const legendTop2500Item = document.getElementById('legendTop2500Item');
+                if (btnZoom733El) btnZoom733El.classList.toggle('hidden', !showTop2500);
+                if (legendTop2500Item) legendTop2500Item.classList.toggle('hidden', !showTop2500);
+
+                if (activeMilestoneInfo) {
+                    const tVal = activeMilestoneInfo.target;
+                    const tLbl = activeMilestoneInfo.label;
+                    const modeTag = activeMilestoneInfo.isAuto ? 'Auto ~6M' : 'Custom';
+                    if (mTargetTitleEl) {
+                        mTargetTitleEl.innerText = tVal === 1_000_000_000
+                            ? 'Billions Club Target: 1,000,000,000'
+                            : `Next Milestone (${modeTag}): ${formatNumber(tVal)} (${tLbl})`;
+                    }
+                    if (btnZoomTargetEl) btnZoomTargetEl.innerText = `🚀 To ${tLbl}`;
+                    if (legendTargetEl) legendTargetEl.innerText = `${tLbl} Target`;
+
+                    const mEst = activeMilestoneInfo.estimate;
+                    if (mEst) {
+                        if (mEst.reached) {
+                            document.getElementById('statMilestone1BDate').innerText = `${tLbl} Reached! 🏆`;
+                            document.getElementById('statMilestone1BDetails').innerText = `Track has surpassed ${formatNumber(tVal)} streams`;
+                        } else {
+                            document.getElementById('statMilestone1BDate').innerText = formatShortDate(mEst.date);
+                            document.getElementById('statMilestone1BDetails').innerText = `In ~${mEst.days.toFixed(1)} days (${formatNumber(mEst.remaining)} streams remaining)`;
+                        }
                     } else {
-                        document.getElementById('statMilestone1BDate').innerText = formatShortDate(m1b.date);
-                        document.getElementById('statMilestone1BDetails').innerText = `In ~${m1b.days.toFixed(1)} days (${formatNumber(m1b.remaining)} streams remaining)`;
+                        document.getElementById('statMilestone1BDate').innerText = 'Long-Term Horizon';
+                        document.getElementById('statMilestone1BDetails').innerText = '> 4 years at current pace';
                     }
                 } else {
                     document.getElementById('statMilestone1BDate').innerText = 'Long-Term Horizon';
@@ -970,6 +1124,12 @@
             const line1B = [];
 
             const dampedModel = fitDampedTrendModel(dataPoints);
+            const activeTarget = activeMilestoneInfo || resolveActiveMilestone(dampedModel);
+            const activeTargetVal = activeTarget ? activeTarget.target : 1_000_000_000;
+            const activeTargetLbl = activeTarget ? activeTarget.label : '1B';
+            const activeTargetEst = activeTarget ? activeTarget.estimate : (dampedModel ? dampedModel.milestone1B : null);
+            const showTop2500 = isTop2500RelevantForTrack(dampedModel);
+
             if (dampedModel) {
                 const firstTimeMs = new Date(dataPoints[0].datetime).getTime();
                 const lastPoint = dataPoints[dataPoints.length - 1];
@@ -980,9 +1140,13 @@
                     forecast21dCurve.push({ x: new Date(targetMs), y: dampedModel.predictStreamsAtDays(d) });
                 }
 
-                const maxDaysNeeded = dampedModel.milestone1B && !dampedModel.milestone1B.reached
-                    ? Math.ceil(dampedModel.milestone1B.days) + 3
-                    : (dampedModel.milestone733 && !dampedModel.milestone733.reached ? Math.ceil(dampedModel.milestone733.days) + 3 : 21);
+                const targetDaysNeeded = (activeTargetEst && !activeTargetEst.reached)
+                    ? Math.ceil(activeTargetEst.days) + 3
+                    : 21;
+                const top2500DaysNeeded = (showTop2500 && dampedModel.milestone733 && !dampedModel.milestone733.reached)
+                    ? Math.ceil(dampedModel.milestone733.days) + 3
+                    : 21;
+                const maxDaysNeeded = Math.max(21, targetDaysNeeded, top2500DaysNeeded);
 
                 if (maxDaysNeeded > 21) {
                     const step = Math.max(1, Math.floor((maxDaysNeeded - 21) / 60));
@@ -1006,7 +1170,7 @@
                     pointColor: '#9333ea'
                 });
 
-                if (dampedModel.milestone733 && !dampedModel.milestone733.reached) {
+                if (showTop2500 && dampedModel.milestone733 && !dampedModel.milestone733.reached) {
                     const crossY = dampedModel.milestone733.crossingStreams || TOP2500_THRESHOLD;
                     milestonePoints.push({
                         x: dampedModel.milestone733.date,
@@ -1016,21 +1180,23 @@
                     });
                 }
 
-                if (dampedModel.milestone1B && !dampedModel.milestone1B.reached) {
+                if (activeTargetEst && !activeTargetEst.reached) {
                     milestonePoints.push({
-                        x: dampedModel.milestone1B.date,
-                        y: 1_000_000_000,
-                        customLabel: `1B (${formatShortDate(dampedModel.milestone1B.date)})`,
+                        x: activeTargetEst.date,
+                        y: activeTargetVal,
+                        customLabel: `${activeTargetLbl} (${formatShortDate(activeTargetEst.date)})`,
                         pointColor: '#e11d48'
                     });
                 }
 
                 const chartMaxMs = lastTimeMs + maxDaysNeeded * 24 * 3600 * 1000;
-                const stepSeries = buildTop2500StepSeries(firstTimeMs, chartMaxMs, lastTimeMs);
-                for (const pt of stepSeries) line733M.push(pt);
+                if (showTop2500) {
+                    const stepSeries = buildTop2500StepSeries(firstTimeMs, chartMaxMs, lastTimeMs);
+                    for (const pt of stepSeries) line733M.push(pt);
+                }
 
-                line1B.push({ x: new Date(firstTimeMs), y: 1_000_000_000 });
-                line1B.push({ x: new Date(chartMaxMs), y: 1_000_000_000 });
+                line1B.push({ x: new Date(firstTimeMs), y: activeTargetVal });
+                line1B.push({ x: new Date(chartMaxMs), y: activeTargetVal });
             }
 
             Chart.register(ChartDataLabels);
@@ -1077,7 +1243,9 @@
                             datalabels: { display: false }
                         },
                         {
-                            label: `Milestones (+21D / ${getTop2500ShortLabel()} / 1B)`,
+                            label: showTop2500
+                                ? `Milestones (+21D / ${getTop2500ShortLabel()} / ${activeTargetLbl})`
+                                : `Milestones (+21D / ${activeTargetLbl})`,
                             data: milestonePoints,
                             type: 'scatter',
                             backgroundColor: ctx => ctx.raw && ctx.raw.pointColor ? ctx.raw.pointColor : '#9333ea',
@@ -1114,7 +1282,9 @@
                             datalabels: { display: false }
                         },
                         {
-                            label: 'Billions Club (1B)',
+                            label: activeTargetVal === 1_000_000_000
+                                ? 'Billions Club (1B)'
+                                : `Target Milestone (${activeTargetLbl})`,
                             data: line1B,
                             borderColor: '#e11d48',
                             borderWidth: 1.8,
@@ -1235,10 +1405,10 @@
 
             if (currentRangeMode === '733m' && dampedModel && dampedModel.milestone733 && !dampedModel.milestone733.reached) {
                 maxMs = dampedModel.milestone733.date.getTime() + 4 * 24 * 3600 * 1000;
-                maxY = 755_000_000;
-            } else if (currentRangeMode === '1b' && dampedModel && dampedModel.milestone1B && !dampedModel.milestone1B.reached) {
-                maxMs = dampedModel.milestone1B.date.getTime() + 7 * 24 * 3600 * 1000;
-                maxY = 1_030_000_000;
+                maxY = Math.max(TOP2500_THRESHOLD * 1.03, (dampedModel.milestone733.crossingStreams || TOP2500_THRESHOLD) * 1.03);
+            } else if (currentRangeMode === '1b' && activeMilestoneInfo && activeMilestoneInfo.estimate && !activeMilestoneInfo.estimate.reached) {
+                maxMs = activeMilestoneInfo.estimate.date.getTime() + 7 * 24 * 3600 * 1000;
+                maxY = activeMilestoneInfo.target * 1.04;
             }
 
             momentumChart.zoomScale('x', { min: minMs, max: maxMs }, 'default');
@@ -1387,6 +1557,7 @@
                         });
                         dataPoints.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
                         recalculateDeltas();
+                        manualTargetOverride = null;
                         activeTrackSlug = '';
                         updateUI();
                         updateLiveHeaderBar(file.name);
@@ -1445,8 +1616,8 @@
             return sortedVals[lo] + (pos - lo) * (sortedVals[hi] - sortedVals[lo]);
         }
 
-        function computeHistorical1BForecasts(points) {
-            if (!Array.isArray(points) || points.length < 15) return [];
+        function computeHistorical1BForecasts(points, targetStreams = 1_000_000_000) {
+            if (!Array.isArray(points) || points.length < 15 || !targetStreams || targetStreams <= 0) return [];
             const sorted = [...points].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
 
             // Deduplicate to 1 snapshot per calendar day (latest snapshot of that day)
@@ -1470,7 +1641,7 @@
                 }
             }
 
-            const TARGET = 1_000_000_000;
+            const TARGET = targetStreams;
             const phi = 0.85;
             const MAX_DAYS = 1500;
             const phiSums = new Array(MAX_DAYS + 1).fill(0);
@@ -1787,7 +1958,7 @@
             });
         }
 
-        function renderConvergenceFunnelChart(slice) {
+        function renderConvergenceFunnelChart(slice, targetLabel = '1B') {
             const canvas = document.getElementById('convergenceFunnelChart');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -1842,7 +2013,7 @@
                             datalabels: { display: false }
                         },
                         {
-                            label: 'Daily Raw 1B Forecast',
+                            label: `Daily Raw ${targetLabel} Forecast`,
                             data: rawPts,
                             borderColor: 'rgba(100, 116, 139, 0.55)',
                             backgroundColor: 'rgba(100, 116, 139, 0.65)',
@@ -1914,7 +2085,7 @@
                                 color: '#475569',
                                 font: { size: 11 }
                             },
-                            title: { display: true, text: 'Predicted 1B Crossing Date', color: '#64748b', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: `Predicted ${targetLabel} Crossing Date`, color: '#64748b', font: { size: 11, weight: '600' } }
                         }
                     }
                 }
@@ -1978,7 +2149,7 @@
 
             // Adaptive Gaussian KDE bandwidth
             const iqrDays = Math.max(4, ((p75 ?? maxPred) - (p25 ?? minPred)) / 86400000);
-            const sigmaDays = Math.max(3, Math.min(12, iqrDays * 0.45));
+            const sigmaDays = Math.max(3, Math.min(24, iqrDays * 0.45));
             const sigmaMs = sigmaDays * 86400000;
             const N_BINS = 240;
             const bins = new Array(N_BINS).fill(0);
@@ -2020,10 +2191,43 @@
             document.getElementById('convBandSpread').innerText = `±${spreadDays} days spread (80% interval)`;
 
             // Render Heat Strip & Funnel Chart
+            const targetLbl = (activeMilestoneInfo && activeMilestoneInfo.label) ? activeMilestoneInfo.label : '1B';
             lastHeatRenderMeta = { bins, axisMinMs, axisMaxMs, peakMs, todayMs, weightedItems };
             bindConvergenceHeatEvents();
             drawConvergenceHeatStrip(lastHeatRenderMeta, null);
-            renderConvergenceFunnelChart(slice);
+            renderConvergenceFunnelChart(slice, targetLbl);
+        }
+
+        function populateConvergenceTargetSelector(mInfo) {
+            const sel = document.getElementById('convTargetSelector');
+            if (!sel || !mInfo) return;
+            sel.innerHTML = '';
+
+            const autoOpt = document.createElement('option');
+            autoOpt.value = 'auto';
+            autoOpt.textContent = `Auto (${mInfo.autoLabel})`;
+            sel.appendChild(autoOpt);
+
+            for (const opt of (mInfo.options || [])) {
+                const el = document.createElement('option');
+                el.value = String(opt.target);
+                const etaPart = opt.days ? ` (~${Math.round(opt.days)}d)` : '';
+                el.textContent = `${opt.label}${etaPart}`;
+                sel.appendChild(el);
+            }
+            sel.value = mInfo.isAuto ? 'auto' : String(mInfo.target);
+        }
+
+        function onConvergenceTargetChanged() {
+            const sel = document.getElementById('convTargetSelector');
+            if (!sel) return;
+            if (sel.value === 'auto') {
+                manualTargetOverride = null;
+            } else {
+                const parsed = Number(sel.value);
+                manualTargetOverride = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+            }
+            updateUI();
         }
 
         function setConvergenceWindow(mode) {
@@ -2052,7 +2256,27 @@
         }
 
         function updateConvergence1BSection() {
-            cached1BHistory = computeHistorical1BForecasts(dataPoints);
+            const dampedModel = fitDampedTrendModel(dataPoints);
+            if (!activeMilestoneInfo) {
+                activeMilestoneInfo = resolveActiveMilestone(dampedModel);
+            }
+            const targetStreams = activeMilestoneInfo ? activeMilestoneInfo.target : 1_000_000_000;
+            const targetLbl = activeMilestoneInfo ? activeMilestoneInfo.label : '1B';
+
+            const titleEl = document.getElementById('convSectionTitle');
+            if (titleEl) {
+                titleEl.textContent = `${targetLbl} Milestone Convergence & Uncertainty Map`;
+            }
+            const subEl = document.getElementById('convSectionSub');
+            if (subEl) {
+                const modeNote = (activeMilestoneInfo && activeMilestoneInfo.isAuto)
+                    ? 'Auto-selected (~6M horizon) • Rolls over automatically once crossed'
+                    : 'Custom target selected • Switch to Auto for ~6M dynamic horizon';
+                subEl.textContent = `Historical daily ${targetLbl} ETA replay • Recency-weighted density heatmap & rolling convergence funnel • ${modeNote}`;
+            }
+            populateConvergenceTargetSelector(activeMilestoneInfo);
+
+            cached1BHistory = computeHistorical1BForecasts(dataPoints, targetStreams);
             renderConvergence1B();
         }
 
