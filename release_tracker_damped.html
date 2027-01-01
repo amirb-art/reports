@@ -3,7 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
     <title>Streaming Momentum &amp; Damped Trend Forecast</title>
+
+    <!-- Instant Theme Init (prevents white flash when OS or saved preference is Dark) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('release_tracker_theme_mode') || 'auto';
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = saved === 'dark' || (saved === 'auto' && prefersDark);
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    var m = document.getElementById('metaThemeColor');
+                    if (m) m.setAttribute('content', '#0b1120');
+                }
+            } catch (_) {}
+        })();
+    </script>
 
     <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,6 +38,7 @@
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f3f4f6;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
         canvas {
             direction: ltr !important;
@@ -33,6 +51,193 @@
             animation: spinRefresh 0.7s linear infinite;
             display: inline-block;
         }
+
+        /* =========================================================
+           Dark Mode Theme (follows OS in Auto, or forced Dark)
+           ========================================================= */
+        html.dark {
+            color-scheme: dark;
+        }
+        html.dark body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+        }
+        html.dark .max-w-5xl.bg-white {
+            background-color: #111827 !important;
+            border: 1px solid #1f2937;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+        html.dark .bg-white,
+        html.dark .bg-white\/90 {
+            background-color: #172033 !important;
+        }
+        html.dark .bg-gray-50,
+        html.dark .bg-slate-50 {
+            background-color: #131c2e !important;
+        }
+        html.dark .bg-gray-100 {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-gray-200 {
+            background-color: #334155 !important;
+        }
+        html.dark .hover\:bg-gray-50:hover {
+            background-color: #1e293b !important;
+        }
+        html.dark .hover\:bg-gray-200:hover,
+        html.dark .hover\:bg-gray-300:hover {
+            background-color: #475569 !important;
+        }
+
+        /* Dark Mode Borders & Dividers */
+        html.dark .border-gray-100,
+        html.dark .border-gray-200,
+        html.dark .border-gray-300,
+        html.dark .border-slate-200 {
+            border-color: #293548 !important;
+        }
+        html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #26334a !important;
+        }
+
+        /* Dark Mode Tinted Gradient Cards & Pills */
+        html.dark .from-purple-50.to-indigo-50 {
+            background-image: linear-gradient(135deg, rgba(147, 51, 234, 0.18), rgba(79, 70, 229, 0.14)) !important;
+            border-color: rgba(168, 85, 247, 0.35) !important;
+        }
+        html.dark .from-indigo-50.to-blue-50,
+        html.dark .bg-indigo-50 {
+            background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(59, 130, 246, 0.14)) !important;
+            background-color: rgba(99, 102, 241, 0.15) !important;
+            border-color: rgba(129, 140, 248, 0.32) !important;
+        }
+        html.dark .from-emerald-50.to-teal-50 {
+            background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(20, 184, 166, 0.14)) !important;
+            border-color: rgba(52, 211, 153, 0.35) !important;
+        }
+        html.dark .from-amber-50.to-orange-50 {
+            background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(234, 88, 12, 0.14)) !important;
+            border-color: rgba(251, 191, 36, 0.38) !important;
+        }
+        html.dark .from-rose-50.to-pink-50,
+        html.dark .from-rose-50.to-orange-50 {
+            background-image: linear-gradient(135deg, rgba(225, 29, 72, 0.20), rgba(219, 39, 119, 0.14)) !important;
+            border-color: rgba(251, 113, 133, 0.38) !important;
+        }
+        html.dark .from-slate-50.to-gray-50 {
+            background-image: linear-gradient(135deg, rgba(51, 65, 85, 0.45), rgba(30, 41, 59, 0.45)) !important;
+            border-color: #334155 !important;
+        }
+        html.dark .bg-rose-50 {
+            background-color: rgba(225, 29, 72, 0.16) !important;
+            border-color: rgba(251, 113, 133, 0.35) !important;
+        }
+        html.dark .bg-indigo-100 {
+            background-color: rgba(99, 102, 241, 0.22) !important;
+            border-color: rgba(129, 140, 248, 0.35) !important;
+        }
+        html.dark .bg-amber-100 {
+            background-color: rgba(245, 158, 11, 0.22) !important;
+        }
+        html.dark .bg-rose-100 {
+            background-color: rgba(225, 29, 72, 0.24) !important;
+        }
+        html.dark .bg-red-50,
+        html.dark .bg-red-100 {
+            background-color: rgba(239, 68, 68, 0.18) !important;
+            border-color: rgba(248, 113, 113, 0.35) !important;
+        }
+        html.dark .bg-green-50 {
+            background-color: rgba(34, 197, 94, 0.16) !important;
+            border-color: rgba(74, 222, 128, 0.35) !important;
+        }
+        html.dark .border-rose-100,
+        html.dark .border-rose-200,
+        html.dark .border-rose-300 {
+            border-color: rgba(251, 113, 133, 0.32) !important;
+        }
+        html.dark .border-emerald-100,
+        html.dark .border-emerald-200 {
+            border-color: rgba(52, 211, 153, 0.32) !important;
+        }
+        html.dark .border-indigo-100,
+        html.dark .border-indigo-200 {
+            border-color: rgba(129, 140, 248, 0.32) !important;
+        }
+
+        /* Dark Mode Text Colors */
+        html.dark .text-gray-900,
+        html.dark .text-gray-800,
+        html.dark .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+        html.dark .text-gray-700,
+        html.dark .text-slate-700 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-gray-600,
+        html.dark .text-slate-600 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-gray-500,
+        html.dark .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-purple-800,
+        html.dark .text-purple-700 {
+            color: #d8b4fe !important;
+        }
+        html.dark .text-purple-600 {
+            color: #c084fc !important;
+        }
+        html.dark .text-indigo-800,
+        html.dark .text-indigo-700 {
+            color: #a5b4fc !important;
+        }
+        html.dark .text-indigo-600 {
+            color: #818cf8 !important;
+        }
+        html.dark .text-emerald-800,
+        html.dark .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        html.dark .text-emerald-600,
+        html.dark .text-green-600,
+        html.dark .text-green-700 {
+            color: #4ade80 !important;
+        }
+        html.dark .text-amber-800,
+        html.dark .text-amber-700 {
+            color: #fcd34d !important;
+        }
+        html.dark .text-amber-600 {
+            color: #fbbf24 !important;
+        }
+        html.dark .text-rose-800,
+        html.dark .text-rose-700 {
+            color: #fda4af !important;
+        }
+        html.dark .text-rose-600,
+        html.dark .text-red-700 {
+            color: #fb7185 !important;
+        }
+        html.dark .text-blue-900,
+        html.dark .text-blue-600 {
+            color: #60a5fa !important;
+        }
+
+        /* Dark Mode Inputs, Selects & Pan Pad */
+        html.dark input[type="datetime-local"],
+        html.dark input[type="number"],
+        html.dark #convTargetSelector {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        html.dark #panControlsPad {
+            background-color: rgba(15, 23, 42, 0.92) !important;
+            border-color: #334155 !important;
+        }
     </style>
 </head>
 <body class="min-h-screen p-3 md:p-8">
@@ -40,10 +245,17 @@
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
 
         <!-- Header -->
-        <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
+        <div class="relative bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-6 text-white text-center">
+            <div class="flex justify-center md:justify-end mb-3 md:mb-0 md:absolute md:top-4 md:right-4">
+                <div class="inline-flex items-center gap-1 bg-black/25 backdrop-blur-sm p-1 rounded-full border border-white/20 text-xs font-bold shadow-sm" role="group" aria-label="Appearance theme">
+                    <button type="button" id="btnThemeAuto" onclick="setThemeMode('auto')" title="Follow OS Appearance" class="px-2.5 py-1 rounded-full transition text-white/85 hover:text-white">🖥️ Auto</button>
+                    <button type="button" id="btnThemeDark" onclick="setThemeMode('dark')" title="Dark Mode" class="px-2.5 py-1 rounded-full transition text-white/85 hover:text-white">🌙 Dark</button>
+                    <button type="button" id="btnThemeLight" onclick="setThemeMode('light')" title="Light Mode" class="px-2.5 py-1 rounded-full transition text-white/85 hover:text-white">☀️ Light</button>
+                </div>
+            </div>
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.6.0</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.7.0</span>
             </div>
             <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; Dynamic Milestone ETAs</p>
         </div>
@@ -466,6 +678,103 @@
         let currentRangeMode = 'forecast';
         let manualTargetOverride = null;
         let activeMilestoneInfo = null;
+
+        // =========================================================================
+        // Theme Manager (Auto / Dark / Light — follows OS in Auto mode)
+        // =========================================================================
+        const THEME_STORAGE_KEY = 'release_tracker_theme_mode';
+        let themeMode = 'auto';
+
+        function getSavedThemeMode() {
+            try {
+                const v = localStorage.getItem(THEME_STORAGE_KEY);
+                if (v === 'dark' || v === 'light' || v === 'auto') return v;
+            } catch (_) {}
+            return 'auto';
+        }
+
+        function isDarkTheme() {
+            if (themeMode === 'dark') return true;
+            if (themeMode === 'light') return false;
+            return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+
+        function getChartTheme() {
+            const dark = isDarkTheme();
+            return {
+                dark,
+                text: dark ? '#cbd5e1' : '#475569',
+                titleText: dark ? '#94a3b8' : '#64748b',
+                legendText: dark ? '#e2e8f0' : '#334155',
+                grid: dark ? 'rgba(148, 163, 184, 0.16)' : '#f3f4f6',
+                gridStrong: dark ? 'rgba(148, 163, 184, 0.20)' : 'rgba(148, 163, 184, 0.22)',
+                actualLine: dark ? '#60a5fa' : '#2563eb',
+                actualFill: dark ? 'rgba(96, 165, 250, 0.14)' : 'rgba(37, 99, 235, 0.08)',
+                dampedLine: dark ? '#c084fc' : '#9333ea',
+                extendedLine: dark ? '#34d399' : '#059669',
+                rawEtaLine: dark ? 'rgba(148, 163, 184, 0.72)' : 'rgba(100, 116, 139, 0.55)',
+                rawEtaPoint: dark ? 'rgba(203, 213, 225, 0.82)' : 'rgba(100, 116, 139, 0.65)',
+                datalabelText: dark ? '#f8fafc' : '#1f2937',
+                datalabelBg: dark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.88)',
+                pointBorder: dark ? '#0f172a' : '#ffffff',
+                heatBorder: dark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(15, 23, 42, 0.2)',
+                heatTickLine: dark ? '#475569' : '#cbd5e1',
+                heatTickText: dark ? '#cbd5e1' : '#475569',
+                heatCrosshair: dark ? 'rgba(248, 250, 252, 0.88)' : 'rgba(15, 23, 42, 0.85)',
+                todayMarkerStroke: dark ? '#60a5fa' : '#312e81',
+                todayPillBg: dark ? '#1d4ed8' : '#312e81'
+            };
+        }
+
+        function updateThemeButtonsUI() {
+            const btns = {
+                auto: document.getElementById('btnThemeAuto'),
+                dark: document.getElementById('btnThemeDark'),
+                light: document.getElementById('btnThemeLight')
+            };
+            for (const [key, btn] of Object.entries(btns)) {
+                if (!btn) continue;
+                btn.className = key === themeMode
+                    ? 'px-2.5 py-1 rounded-full transition bg-white text-indigo-900 font-extrabold shadow-sm'
+                    : 'px-2.5 py-1 rounded-full transition text-white/85 hover:text-white hover:bg-white/10';
+            }
+        }
+
+        function applyThemeToDOM(rerenderCharts = false) {
+            const dark = isDarkTheme();
+            document.documentElement.classList.toggle('dark', dark);
+            const meta = document.getElementById('metaThemeColor');
+            if (meta) meta.setAttribute('content', dark ? '#0b1120' : '#1d4ed8');
+            updateThemeButtonsUI();
+
+            if (rerenderCharts && dataPoints && dataPoints.length > 0) {
+                updateChart();
+                renderConvergence1B();
+                updateTop2500MarginSection();
+            }
+        }
+
+        function setThemeMode(mode) {
+            if (mode !== 'auto' && mode !== 'dark' && mode !== 'light') return;
+            themeMode = mode;
+            try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (_) {}
+            applyThemeToDOM(true);
+        }
+
+        function initThemeControls() {
+            themeMode = getSavedThemeMode();
+            applyThemeToDOM(false);
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const onOsChange = () => {
+                    if (themeMode === 'auto') {
+                        applyThemeToDOM(true);
+                    }
+                };
+                if (mq.addEventListener) mq.addEventListener('change', onOsChange);
+                else if (mq.addListener) mq.addListener(onOsChange);
+            }
+        }
 
         // Clean industry milestone ladder (~6-month auto-selection + automatic rollover when reached)
         const MILESTONE_LADDER = [
@@ -1200,6 +1509,7 @@
             }
 
             Chart.register(ChartDataLabels);
+            const ct = getChartTheme();
 
             momentumChart = new Chart(ctx, {
                 type: 'line',
@@ -1208,11 +1518,11 @@
                         {
                             label: 'Actual Cumulative Streams',
                             data: chartData,
-                            borderColor: '#2563eb',
-                            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                            borderColor: ct.actualLine,
+                            backgroundColor: ct.actualFill,
                             borderWidth: 3,
                             pointBackgroundColor: '#ef4444',
-                            pointBorderColor: '#ffffff',
+                            pointBorderColor: ct.pointBorder,
                             pointBorderWidth: 1.5,
                             pointRadius: chartData.length > 100 ? 2.5 : 4.5,
                             pointHoverRadius: 7,
@@ -1223,7 +1533,7 @@
                         {
                             label: 'Damped Trend Forecast (21D)',
                             data: forecast21dCurve,
-                            borderColor: '#9333ea',
+                            borderColor: ct.dampedLine,
                             borderWidth: 3,
                             borderDash: [8, 5],
                             pointRadius: 0,
@@ -1234,7 +1544,7 @@
                         {
                             label: 'Extended Milestone Trajectory',
                             data: extendedMilestoneCurve,
-                            borderColor: '#059669',
+                            borderColor: ct.extendedLine,
                             borderWidth: 2.5,
                             borderDash: [5, 5],
                             pointRadius: 0,
@@ -1248,8 +1558,8 @@
                                 : `Milestones (+21D / ${activeTargetLbl})`,
                             data: milestonePoints,
                             type: 'scatter',
-                            backgroundColor: ctx => ctx.raw && ctx.raw.pointColor ? ctx.raw.pointColor : '#9333ea',
-                            borderColor: '#ffffff',
+                            backgroundColor: ctx => ctx.raw && ctx.raw.pointColor ? ctx.raw.pointColor : ct.dampedLine,
+                            borderColor: ct.pointBorder,
                             borderWidth: 2.5,
                             pointRadius: 8,
                             pointHoverRadius: 11,
@@ -1259,8 +1569,10 @@
                                 align: 'top',
                                 offset: 8,
                                 formatter: value => value.customLabel || formatNumber(value.y),
-                                color: '#1f2937',
-                                backgroundColor: 'rgba(255, 255, 255, 0.88)',
+                                color: ct.datalabelText,
+                                backgroundColor: ct.datalabelBg,
+                                borderColor: ct.dark ? 'rgba(148, 163, 184, 0.3)' : 'transparent',
+                                borderWidth: ct.dark ? 1 : 0,
                                 borderRadius: 4,
                                 padding: 3,
                                 font: { family: 'Inter', weight: '800', size: 11 }
@@ -1275,7 +1587,7 @@
                             borderDash: [6, 4],
                             pointRadius: 3.5,
                             pointBackgroundColor: '#d97706',
-                            pointBorderColor: '#ffffff',
+                            pointBorderColor: ct.pointBorder,
                             pointBorderWidth: 1,
                             pointHoverRadius: 6,
                             fill: false,
@@ -1286,7 +1598,7 @@
                                 ? 'Billions Club (1B)'
                                 : `Target Milestone (${activeTargetLbl})`,
                             data: line1B,
-                            borderColor: '#e11d48',
+                            borderColor: '#fb7185',
                             borderWidth: 1.8,
                             borderDash: [6, 6],
                             pointRadius: 0,
@@ -1319,10 +1631,10 @@
                         },
                         legend: {
                             display: true,
-                            labels: { font: { family: 'Inter', size: 12 }, usePointStyle: true, padding: 14 }
+                            labels: { color: ct.legendText, font: { family: 'Inter', size: 12 }, usePointStyle: true, padding: 14 }
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(17, 24, 39, 0.92)',
+                            backgroundColor: 'rgba(17, 24, 39, 0.94)',
                             titleFont: { family: 'Inter', size: 13 },
                             bodyFont: { family: 'Inter', size: 13, weight: 'bold' },
                             padding: 12,
@@ -1356,12 +1668,14 @@
                                     month: 'MMM yyyy'
                                 }
                             },
-                            title: { display: true, text: 'Timeline', font: { family: 'Inter', weight: 'bold' } },
-                            grid: { color: '#f3f4f6' }
+                            ticks: { color: ct.text },
+                            title: { display: true, text: 'Timeline', color: ct.titleText, font: { family: 'Inter', weight: 'bold' } },
+                            grid: { color: ct.grid }
                         },
                         y: {
-                            title: { display: true, text: 'Cumulative Streams', font: { family: 'Inter', weight: 'bold' } },
-                            grid: { color: '#f3f4f6' }
+                            ticks: { color: ct.text },
+                            title: { display: true, text: 'Cumulative Streams', color: ct.titleText, font: { family: 'Inter', weight: 'bold' } },
+                            grid: { color: ct.grid }
                         }
                     }
                 }
@@ -1810,6 +2124,7 @@
             ctx.restore();
 
             // Crisp border around heat bar
+            const ct = getChartTheme();
             ctx.beginPath();
             ctx.moveTo(padL + radius, barY);
             ctx.lineTo(padL + barW - radius, barY);
@@ -1821,7 +2136,7 @@
             ctx.lineTo(padL, barY + radius);
             ctx.quadraticCurveTo(padL, barY, padL + radius, barY);
             ctx.closePath();
-            ctx.strokeStyle = 'rgba(15, 23, 42, 0.2)';
+            ctx.strokeStyle = ct.heatBorder;
             ctx.lineWidth = 1;
             ctx.stroke();
 
@@ -1868,7 +2183,7 @@
             // Today's ETA Marker (place label below bar if close to Peak so pills never collide)
             const todayX = Math.max(padL, Math.min(padL + barW, xForMs(todayMs)));
             const markersTooClose = Math.abs(todayX - peakX) < 118;
-            ctx.strokeStyle = '#312e81';
+            ctx.strokeStyle = ct.todayMarkerStroke;
             ctx.lineWidth = 2.6;
             ctx.beginPath();
             ctx.moveTo(todayX, barY - 2);
@@ -1877,7 +2192,7 @@
 
             // Solid white dot on Today marker center
             ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#312e81';
+            ctx.strokeStyle = ct.todayMarkerStroke;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(todayX, barY + barH / 2, 4.5, 0, Math.PI * 2);
@@ -1885,11 +2200,11 @@
             ctx.stroke();
 
             drawMarkerPill(peakX, `🔥 Peak: ${formatMonthDay(peakMs)}`, '#b91c1c', '#ffffff', false);
-            drawMarkerPill(todayX, `📍 Today: ${formatMonthDay(todayMs)}`, '#312e81', '#ffffff', markersTooClose);
+            drawMarkerPill(todayX, `📍 Today: ${formatMonthDay(todayMs)}`, ct.todayPillBg, '#ffffff', markersTooClose);
 
             // X-axis date ticks below bar
             const numTicks = Math.max(4, Math.min(9, Math.floor(barW / 95)));
-            ctx.fillStyle = '#475569';
+            ctx.fillStyle = ct.heatTickText;
             ctx.font = '600 10.5px Inter, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
@@ -1898,7 +2213,7 @@
                 const frac = t / numTicks;
                 const tx = padL + frac * barW;
                 const tMs = axisMinMs + frac * rangeMs;
-                ctx.strokeStyle = '#cbd5e1';
+                ctx.strokeStyle = ct.heatTickLine;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(tx, barY + barH);
@@ -1909,7 +2224,7 @@
 
             // Optional hover crosshair
             if (hoverX !== null && hoverX >= padL && hoverX <= padL + barW) {
-                ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = ct.heatCrosshair;
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
                 ctx.moveTo(hoverX, barY);
@@ -1983,6 +2298,7 @@
             const yPad = Math.max(4 * 86400000, (yHigh - yLow) * 0.1);
             const singleYear = new Date(yLow).getFullYear() === new Date(yHigh).getFullYear();
 
+            const ct = getChartTheme();
             convergenceFunnelChart = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -1990,7 +2306,7 @@
                         {
                             label: '80th Percentile',
                             data: p80Pts,
-                            borderColor: 'rgba(244, 63, 94, 0.3)',
+                            borderColor: 'rgba(244, 63, 94, 0.35)',
                             borderWidth: 1,
                             borderDash: [3, 3],
                             pointRadius: 0,
@@ -2002,8 +2318,8 @@
                         {
                             label: '20%–80% Uncertainty Band',
                             data: p20Pts,
-                            borderColor: 'rgba(244, 63, 94, 0.3)',
-                            backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                            borderColor: 'rgba(244, 63, 94, 0.35)',
+                            backgroundColor: ct.dark ? 'rgba(244, 63, 94, 0.20)' : 'rgba(244, 63, 94, 0.14)',
                             borderWidth: 1,
                             borderDash: [3, 3],
                             pointRadius: 0,
@@ -2015,8 +2331,8 @@
                         {
                             label: `Daily Raw ${targetLabel} Forecast`,
                             data: rawPts,
-                            borderColor: 'rgba(100, 116, 139, 0.55)',
-                            backgroundColor: 'rgba(100, 116, 139, 0.65)',
+                            borderColor: ct.rawEtaLine,
+                            backgroundColor: ct.rawEtaPoint,
                             borderWidth: 1.5,
                             pointRadius: slice.length <= 65 ? 2.5 : 0,
                             pointHoverRadius: 5,
@@ -2027,8 +2343,8 @@
                         {
                             label: '14D Rolling Median (Smoothed)',
                             data: medPts,
-                            borderColor: '#e11d48',
-                            backgroundColor: '#e11d48',
+                            borderColor: ct.dark ? '#fb7185' : '#e11d48',
+                            backgroundColor: ct.dark ? '#fb7185' : '#e11d48',
                             borderWidth: 3,
                             pointRadius: 0,
                             pointHoverRadius: 5,
@@ -2046,7 +2362,7 @@
                         legend: { display: false },
                         datalabels: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            backgroundColor: 'rgba(15, 23, 42, 0.94)',
                             padding: 10,
                             callbacks: {
                                 title: items => items.length ? `Observed: ${formatMonthDayYear(items[0].parsed.x)}` : '',
@@ -2072,20 +2388,21 @@
                                 tooltipFormat: 'MMM d, yyyy',
                                 displayFormats: { day: 'MMM d', week: 'MMM d', month: 'MMM yyyy' }
                             },
+                            ticks: { color: ct.text },
                             grid: { display: false },
-                            title: { display: true, text: 'Observation Date (When Forecast Was Made)', color: '#64748b', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: 'Observation Date (When Forecast Was Made)', color: ct.titleText, font: { size: 11, weight: '600' } }
                         },
                         y: {
                             type: 'linear',
                             min: yLow - yPad,
                             max: yHigh + yPad,
-                            grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                            grid: { color: ct.gridStrong },
                             ticks: {
                                 callback: val => singleYear ? formatMonthDay(val) : formatMonthDayYear(val),
-                                color: '#475569',
+                                color: ct.text,
                                 font: { size: 11 }
                             },
-                            title: { display: true, text: `Predicted ${targetLabel} Crossing Date`, color: '#64748b', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: `Predicted ${targetLabel} Crossing Date`, color: ct.titleText, font: { size: 11, weight: '600' } }
                         }
                     }
                 }
@@ -2452,6 +2769,7 @@
             const yMin = Math.floor(Math.min(minMargin, 0) / STEP_10M) * STEP_10M - (minMargin < 0 ? STEP_10M : 0);
             const yMax = Math.ceil(Math.max(maxMargin, 0) / STEP_10M) * STEP_10M + STEP_10M;
 
+            const ct = getChartTheme();
             top2500MarginChart = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -2469,15 +2787,15 @@
                         tension: 0.2,
                         fill: {
                             target: 'origin',
-                            above: 'rgba(16, 185, 129, 0.20)',
-                            below: 'rgba(239, 68, 68, 0.14)'
+                            above: 'rgba(16, 185, 129, 0.22)',
+                            below: 'rgba(239, 68, 68, 0.16)'
                         },
                         segment: {
                             borderColor: sctx => (sctx.p1.parsed.y >= 0 ? '#10b981' : '#ef4444')
                         },
                         pointRadius: series.length <= 90 ? 2.5 : 0,
                         pointBackgroundColor: pctx => (pctx.raw && pctx.raw.y >= 0 ? '#10b981' : '#ef4444'),
-                        pointBorderColor: '#ffffff',
+                        pointBorderColor: ct.pointBorder,
                         pointBorderWidth: 1,
                         pointHoverRadius: 6,
                         datalabels: { display: false }
@@ -2491,7 +2809,7 @@
                         legend: { display: false },
                         datalabels: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            backgroundColor: 'rgba(15, 23, 42, 0.94)',
                             padding: 12,
                             callbacks: {
                                 title: items => items.length ? formatMonthDayYear(items[0].parsed.x) : '',
@@ -2514,8 +2832,9 @@
                                 tooltipFormat: 'MMM d, yyyy',
                                 displayFormats: { day: 'MMM d', week: 'MMM d', month: 'MMM yyyy' }
                             },
+                            ticks: { color: ct.text },
                             grid: { display: false },
-                            title: { display: true, text: 'Date', color: '#64748b', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: 'Date', color: ct.titleText, font: { size: 11, weight: '600' } }
                         },
                         y: {
                             type: 'linear',
@@ -2523,15 +2842,15 @@
                             max: yMax,
                             ticks: {
                                 stepSize: 10_000_000,
-                                color: '#475569',
+                                color: ct.text,
                                 font: { size: 11, weight: '600' },
                                 callback: val => val === 0 ? '0M (Cutoff)' : (val > 0 ? `+${Math.round(val / 1e6)}M` : `${Math.round(val / 1e6)}M`)
                             },
                             grid: {
-                                color: gctx => (gctx.tick && gctx.tick.value === 0 ? '#f59e0b' : 'rgba(148, 163, 184, 0.22)'),
+                                color: gctx => (gctx.tick && gctx.tick.value === 0 ? '#f59e0b' : ct.gridStrong),
                                 lineWidth: gctx => (gctx.tick && gctx.tick.value === 0 ? 2.5 : 1)
                             },
-                            title: { display: true, text: 'Margin vs. #2,500 Cutoff (10M Steps)', color: '#64748b', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: 'Margin vs. #2,500 Cutoff (10M Steps)', color: ct.titleText, font: { size: 11, weight: '600' } }
                         }
                     }
                 }
@@ -2709,6 +3028,7 @@
         }
 
         window.onload = async () => {
+            initThemeControls();
             setCurrentTimeInput();
             startLiveTimeUpdate();
             await loadDynamicTop2500Threshold();
