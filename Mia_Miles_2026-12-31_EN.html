@@ -475,29 +475,26 @@
     .all-time-2500-box strong {
         color: #fde68a;
     }
-    .all-time-2500-overview {
-        background: linear-gradient(135deg, rgba(43, 33, 8, 0.85) 0%, rgba(26, 28, 36, 0.9) 100%);
-        border: 1px solid rgba(255, 215, 0, 0.45);
-        border-left: 4px solid #FFD700;
-        border-radius: 6px;
-        padding: 9px 14px;
-        margin: 10px 0 14px 0;
-        font-size: 13.5px;
-        line-height: 1.6;
-        color: #f1f5f9;
-    }
-    .all-time-2500-overview .at2500-title {
-        color: #FFD700;
-    }
     .at2500-rank-gold {
         color: #FFD700;
         font-weight: 800;
         font-size: 1.05em;
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
     }
     .at2500-rank-cyan {
         color: #38bdf8;
         font-weight: 800;
         font-size: 1.05em;
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+    .at2500-num {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
     }
     .at2500-peak {
         color: #fcd34d;
@@ -533,8 +530,8 @@
 <button class="toggle-btn" onclick="toggleAllTracks(false)" type="button">Collapse All</button>
 </div>
 </nav><h2 id="band-overview">Band Overview</h2>
-<p><strong>Followers:</strong> 4,059 (<span class="metric-badge positive">+1</span>)</p>
-<p><strong>Monthly Listeners:</strong> 82,992 (<span class="metric-badge negative">-2,337</span>)</p>
+<p><strong>Followers:</strong> 4,059 (<span class="metric-badge positive">▲ +1</span>)</p>
+<p><strong>Monthly Listeners:</strong> 82,992 (<span class="metric-badge negative">▼ -2,337</span>)</p>
 <p class="spotify-rank"><strong>Global Artist Rank (Spotify):</strong> The artist is not yet ranked on Spotify. <a class="expl-link" href="ranking_methodology.html#spotify-global-rank_en">(see explanation)</a></p>
 <p class="worldwide-rank"><strong>Worldwide Digital Artist Rank (Weighted All-Platform):</strong> <a class="expl-link" href="ranking_methodology.html#worldwide-digital-artist-rank_en">(see explanation)</a> The artist is not yet ranked globally across weighted digital platforms.</p>
 <div class="restaurant-bill" dir="ltr">
@@ -705,8 +702,8 @@
 <p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: -0.2, Listeners Z: -2.6, Followers Z: -0.7), indicating a reliable dataset for analysis. <a class="expl-link" href="data_integrity_mia_miles.html#streams-7-days-a-week">(View on Diagnostic Chart 📊)</a></p>
 <p>Global Momentum is currently at -2.0%, with an Acceleration of -3.8%. This indicates the track is in a Accelerating Contraction phase.</p>
 <p>Track Age: 150 days</p>
-<p>All-Time Cumulative Streams (Spotify): 2616688</p>
-<p>Latest Daily Streams: 4629 (Delta: <span class="metric-badge negative">▼ -181</span>)</p><div class="forecast-box">
+<p>All-Time Cumulative Streams (Spotify): 2,616,688</p>
+<p>Latest Daily Streams: 4,629 (Delta: <span class="metric-badge negative">▼ -181</span>)</p><div class="forecast-box">
 <strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
 <ul>
 <li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (4,629) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +134 (+2.98%) compared to yesterday's forecast of 4,495.</li>
@@ -714,10 +711,10 @@
 <li><strong>Tomorrow's Forecast (2027-01-01):</strong> Projected Daily Streams: <strong>4,627</strong> | Projected Total Streams: <strong>2,621,315</strong>.</li>
 </ul>
 </div>
-<p>Highest Daily Streams Ever: 21861</p>
+<p>Highest Daily Streams Ever: 21,861</p>
 <p>The current cycle is in progress (Day 3 of 7). The current partial average is 4,871. This is lower than the all-time high floor of 19,201 and higher than the previous week's floor of 4,734.</p>
 <h3>Multi-Platform Audience &amp; Social Reach</h3>
-<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 322,146 views (~11,505/day), with 0.00% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
+<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 322,146 views (~447/day), with 0.0% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
 <ul>
 <li>YouTube Official Video &amp; Audio: 322,146 total views (Daily: 447, 24h Momentum: -67 (-13.04%) vs yesterday, 7d: <span class="metric-badge positive">▲ +3,296 [+1.03%]</span>), with 5,246 likes and an engagement rate of 1.63%.</li>
 <li>SoundCloud: 26,583 streams (Daily: 36, 24h Momentum: +11 (+44.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +283 [+1.08%]</span>), 857 likes (+2), and 12 shares.</li>
@@ -738,8 +735,8 @@
 <p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +0.2, Listeners Z: -2.6, Followers Z: -0.7), indicating a reliable dataset for analysis. <a class="expl-link" href="data_integrity_mia_miles.html#streams-7-days-a-week---dallin-remix">(View on Diagnostic Chart 📊)</a></p>
 <p>Global Momentum is currently at 11.7%, with an Acceleration of -1.4%. This indicates the track is in a Decelerating Expansion phase.</p>
 <p>Track Age: 150 days</p>
-<p>All-Time Cumulative Streams (Spotify): 359366</p>
-<p>Latest Daily Streams: 1437 (Delta: <span class="metric-badge negative">▼ -20</span>)</p><div class="forecast-box">
+<p>All-Time Cumulative Streams (Spotify): 359,366</p>
+<p>Latest Daily Streams: 1,437 (Delta: <span class="metric-badge negative">▼ -20</span>)</p><div class="forecast-box">
 <strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
 <ul>
 <li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (1,437) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +154 (+12.00%) compared to yesterday's forecast of 1,283.</li>
@@ -747,10 +744,10 @@
 <li><strong>Tomorrow's Forecast (2027-01-01):</strong> Projected Daily Streams: <strong>1,296</strong> | Projected Total Streams: <strong>360,662</strong>.</li>
 </ul>
 </div>
-<p>Highest Daily Streams Ever: 5609</p>
+<p>Highest Daily Streams Ever: 5,609</p>
 <p>The current cycle is in progress (Day 3 of 7). The current partial average is 1,445. This is lower than the all-time high floor of 4,982 and lower than the previous week's floor of 1,492.</p>
 <h3>Multi-Platform Audience &amp; Social Reach</h3>
-<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 23,226 views (~829/day), with 0.00% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
+<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 23,226 views (~564/day), with 0.0% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
 <ul>
 <li>YouTube Official Video &amp; Audio: 23,226 total views (Daily: 564, 24h Momentum: +100 (+21.55%) vs yesterday, 7d: <span class="metric-badge positive">▲ +3,153 [+15.71%]</span>), with 253 likes and an engagement rate of 1.09%.</li>
 <li>SoundCloud: 17,894 streams (Daily: 94, 24h Momentum: -35 (-27.13%) vs yesterday, 7d: <span class="metric-badge positive">▲ +700 [+4.07%]</span>), 248 likes (+3), and 5 shares.</li>
@@ -771,8 +768,8 @@
 <p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: +1.4, Listeners Z: -2.6, Followers Z: -0.7), indicating a reliable dataset for analysis. <a class="expl-link" href="data_integrity_mia_miles.html#streams-7-days-a-week---mizmo-remix">(View on Diagnostic Chart 📊)</a></p>
 <p>Global Momentum is currently at 67.7%, with an Acceleration of 38.9%. This indicates the track is in a Accelerating Expansion phase.</p>
 <p>Track Age: 150 days</p>
-<p>All-Time Cumulative Streams (Spotify): 122483</p>
-<p>Latest Daily Streams: 1299 (Delta: 364)</p><div class="forecast-box">
+<p>All-Time Cumulative Streams (Spotify): 122,483</p>
+<p>Latest Daily Streams: 1,299 (Delta: 364)</p><div class="forecast-box">
 <strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
 <ul>
 <li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (1,299) were <span class="forecast-delta-pos">HIGHER than predicted ▲</span> by +753 (+137.91%) compared to yesterday's forecast of 546.</li>
@@ -780,10 +777,10 @@
 <li><strong>Tomorrow's Forecast (2027-01-01):</strong> Projected Daily Streams: <strong>650</strong> | Projected Total Streams: <strong>123,133</strong>.</li>
 </ul>
 </div>
-<p>Highest Daily Streams Ever: 3846</p>
+<p>Highest Daily Streams Ever: 3,846</p>
 <p>The current cycle is in progress (Day 3 of 7). The current partial average is 1,009. This is lower than the all-time high floor of 1,682 and higher than the previous week's floor of 858.</p>
 <h3>Multi-Platform Audience &amp; Social Reach</h3>
-<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 1,112 views (~40/day), with 0.00% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
+<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 1,112 views (~1/day), with 0.0% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
 <ul>
 <li>YouTube Official Video &amp; Audio: 1,112 total views (Daily: 1, 24h Momentum: -3 (-75.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +32 [+2.96%]</span>), with 14 likes and an engagement rate of 1.26%.</li>
 <li>SoundCloud: 260 streams (Daily: 3, 24h Momentum: +3 (+0.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +8 [+3.17%]</span>), 15 likes (0), and 1 shares.</li>
@@ -804,7 +801,7 @@
 <p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: -0.2, Listeners Z: -2.6, Followers Z: -0.7), indicating a reliable dataset for analysis. <a class="expl-link" href="data_integrity_mia_miles.html#streams-7-days-a-week---olli-p-remix">(View on Diagnostic Chart 📊)</a></p>
 <p>Global Momentum is currently at 56.7%, with an Acceleration of 2.8%. This indicates the track is in a Accelerating Expansion phase.</p>
 <p>Track Age: 126 days</p>
-<p>All-Time Cumulative Streams (Spotify): 12567</p>
+<p>All-Time Cumulative Streams (Spotify): 12,567</p>
 <p>Latest Daily Streams: 109 (Delta: 3)</p><div class="forecast-box">
 <strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
 <ul>
@@ -816,7 +813,7 @@
 <p>Highest Daily Streams Ever: 309</p>
 <p>The current cycle is in progress (Day 3 of 7). The current partial average is 90. This is lower than the all-time high floor of 174 and higher than the previous week's floor of 55.</p>
 <h3>Multi-Platform Audience &amp; Social Reach</h3>
-<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 11,599 views (~414/day), with 0.00% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
+<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 11,599 views (~41/day), with 0.0% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
 <ul>
 <li>YouTube Official Video &amp; Audio: 11,599 total views (Daily: 41, 24h Momentum: 0 (0.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +365 [+3.25%]</span>), with 67 likes and an engagement rate of 0.58%.</li>
 <li>SoundCloud: 702 streams (Daily: 5, 24h Momentum: +1 (+25.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +24 [+3.54%]</span>), 34 likes (0), and 3 shares.</li>
@@ -837,8 +834,8 @@
 <p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: -0.7, Listeners Z: -2.6, Followers Z: -0.7), indicating a reliable dataset for analysis. <a class="expl-link" href="data_integrity_mia_miles.html#streams-7-days-a-week---ave-remix">(View on Diagnostic Chart 📊)</a></p>
 <p>Global Momentum is currently at -0.9%, with an Acceleration of -24.1%. This indicates the track is in a Accelerating Contraction phase.</p>
 <p>Track Age: 126 days</p>
-<p>All-Time Cumulative Streams (Spotify): 64717</p>
-<p>Latest Daily Streams: 1141 (Delta: <span class="metric-badge negative">▼ -363</span>)</p><div class="forecast-box">
+<p>All-Time Cumulative Streams (Spotify): 64,717</p>
+<p>Latest Daily Streams: 1,141 (Delta: <span class="metric-badge negative">▼ -363</span>)</p><div class="forecast-box">
 <strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
 <ul>
 <li><strong>Evaluation vs Yesterday's Forecast:</strong> Actual daily streams today (1,141) were <span class="forecast-delta-neg">LOWER than predicted ▼</span> by -99 (-7.98%) compared to yesterday's forecast of 1,240.</li>
@@ -846,10 +843,10 @@
 <li><strong>Tomorrow's Forecast (2027-01-01):</strong> Projected Daily Streams: <strong>1,182</strong> | Projected Total Streams: <strong>65,899</strong>.</li>
 </ul>
 </div>
-<p>Highest Daily Streams Ever: 2131</p>
+<p>Highest Daily Streams Ever: 2,131</p>
 <p>The current cycle is in progress (Day 3 of 7). The current partial average is 1,377. This is higher than the all-time high floor of 1,235 and higher than the previous week's floor of 1,235.</p>
 <h3>Multi-Platform Audience &amp; Social Reach</h3>
-<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 1,431 views (~51/day), with 0.00% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
+<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 1,431 views (~6/day), with 0.0% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
 <ul>
 <li>YouTube Official Video &amp; Audio: 1,431 total views (Daily: 6, 24h Momentum: -3 (-33.33%) vs yesterday, 7d: <span class="metric-badge positive">▲ +27 [+1.92%]</span>), with 17 likes and an engagement rate of 1.19%.</li>
 <li>SoundCloud: 1,616 streams (Daily: 3, 24h Momentum: +2 (+200.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +18 [+1.13%]</span>), 49 likes (0), and 0 shares.</li>
@@ -870,7 +867,7 @@
 <p><strong>Data Integrity &amp; Plausibility:</strong> Data Confidence: <strong>HIGH</strong>. The data relationships are stable and statistically sound (Streams Z: -0.9, Listeners Z: -2.6, Followers Z: -0.7), indicating a reliable dataset for analysis. <a class="expl-link" href="data_integrity_mia_miles.html#streams-stupid-face">(View on Diagnostic Chart 📊)</a></p>
 <p>Global Momentum is currently at 8.4%, with an Acceleration of -9.1%. This indicates the track is in a Decelerating Expansion phase.</p>
 <p>Track Age: 102 days</p>
-<p>All-Time Cumulative Streams (Spotify): 67153</p>
+<p>All-Time Cumulative Streams (Spotify): 67,153</p>
 <p>Latest Daily Streams: 279 (Delta: <span class="metric-badge negative">▼ -28</span>)</p><div class="forecast-box">
 <strong>Dynamic Natural Decay Forecast &amp; Performance Evaluation:</strong>
 <ul>
@@ -879,10 +876,10 @@
 <li><strong>Tomorrow's Forecast (2027-01-01):</strong> Projected Daily Streams: <strong>263</strong> | Projected Total Streams: <strong>67,416</strong>.</li>
 </ul>
 </div>
-<p>Highest Daily Streams Ever: 2200</p>
+<p>Highest Daily Streams Ever: 2,200</p>
 <p>The current cycle is in progress (Day 3 of 7). The current partial average is 300. This is lower than the all-time high floor of 1,468 and higher than the previous week's floor of 244.</p>
 <h3>Multi-Platform Audience &amp; Social Reach</h3>
-<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 5,970 views (~213/day), with 0.00% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
+<p><strong>YouTube Charts Ecosystem &amp; Organic UGC:</strong> Official 28-day Content ID reach for this track is 5,970 views (~47/day), with 0.0% (~0/day) generated organically by fan uploads &amp; creator Shorts.</p>
 <ul>
 <li>YouTube Official Video &amp; Audio: 5,970 total views (Daily: 47, 24h Momentum: -4 (-7.84%) vs yesterday, 7d: <span class="metric-badge positive">▲ +344 [+6.11%]</span>), with 77 likes and an engagement rate of 1.29%.</li>
 <li>SoundCloud: 321 streams (Daily: 1, 24h Momentum: +1 (+0.00%) vs yesterday, 7d: <span class="metric-badge positive">▲ +6 [+1.90%]</span>), 11 likes (0), and 0 shares.</li>
@@ -911,5 +908,4 @@ function toggleAllTracks(open) {
         });
     }
 }
-</script></body>
-</html>
+</script></body></html>
