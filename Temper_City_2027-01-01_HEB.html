@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8"/>
+<title>Temper City - דוח מדדי ביצועים</title>
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        background-color: #121212;
+        color: #FFFFFF;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Hebrew", "Alef", sans-serif;
+        line-height: 1.6;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        direction: rtl;
+        text-align: right;
+    }
+    h1, h2, h3 {
+        color: #1DB954;
+    }
+    h1 {
+        border-bottom: 2px solid #1DB954;
+        padding-bottom: 10px;
+    }
+    h2, section, details {
+        scroll-margin-top: 80px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background-color: #181818;
+        direction: rtl;
+    }
+    th, td {
+        padding: 12px;
+        border: 1px solid #282828;
+        text-align: right;
+    }
+    th {
+        background-color: #282828;
+        color: #1DB954;
+    }
+    tr:nth-child(even) {
+        background-color: #151515;
+    }
+    ul {
+        margin: 10px 0;
+        padding-right: 20px;
+        padding-left: 0;
+    }
+    li {
+        margin-bottom: 5px;
+    }
+    p {
+        margin: 10px 0;
+    }
+    strong {
+        color: #1DB954;
+    }
+    .spotify-disclaimer {
+        font-size: 13px;
+        color: #FFFFFF;
+        opacity: 0.85;
+        margin: 6px 0 16px 0;
+    }
+    .restaurant-bill {
+        margin: 20px 0;
+        direction: rtl;
+    }
+    .bill-table {
+        width: 100%;
+        max-width: 800px;
+        border-collapse: collapse;
+        margin: 15px 0 25px 0;
+        background-color: #181818;
+        border: 1px solid #282828;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .bill-table th {
+        padding: 10px 16px;
+        background-color: #222222;
+        color: #1DB954;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        border-bottom: 2px solid #282828;
+    }
+    .bill-table th.platform {
+        text-align: right;
+    }
+    .bill-table th.counter {
+        text-align: left;
+    }
+    .bill-table th.daily-header {
+        text-align: left;
+    }
+    .bill-table th.delta-header {
+        text-align: center;
+    }
+    .bill-table th.unit {
+        text-align: right;
+    }
+    .bill-table td {
+        padding: 10px 16px;
+        border: none;
+        border-bottom: 1px solid #282828;
+    }
+    .bill-table .platform {
+        font-weight: 500;
+        text-align: right;
+    }
+    .bill-table .counter {
+        text-align: left;
+        font-weight: bold;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        font-size: 15px;
+        color: #fff;
+        direction: ltr;
+    }
+    .bill-table .daily-cell {
+        text-align: left;
+        font-weight: 600;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        font-size: 14px;
+        color: #e5e5e5;
+        direction: ltr;
+    }
+    .bill-table .delta-cell {
+        text-align: center;
+        white-space: nowrap;
+    }
+    .bill-table .delta {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        direction: ltr;
+    }
+    .bill-table .delta.positive {
+        color: #10b981;
+        background-color: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .bill-table .delta.negative {
+        color: #ef4444;
+        background-color: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .bill-table .delta.zero {
+        color: #888888;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .bill-table .unit {
+        color: #aaa;
+        font-size: 13px;
+        text-align: right;
+        width: 140px;
+    }
+    .bill-table .subtotal-row {
+        background-color: #1e1e1e;
+        border-top: 1px solid #1DB954;
+        border-bottom: 1px solid #1DB954;
+        color: #1DB954;
+        font-weight: bold;
+    }
+    .bill-table .subtotal-row .counter {
+        color: #1DB954;
+        font-size: 16px;
+    }
+    .bill-table .grand-row {
+        background-color: #162419;
+        border-top: 2px solid #1DB954;
+        border-bottom: 2px solid #1DB954;
+        color: #1DB954;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    .bill-table .grand-row .counter {
+        color: #1DB954;
+        font-size: 18px;
+    }
+
+    /* Metric Badges & Performance Highlights (Hebrew / RTL) */
+    .metric-badge {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        margin: 0 3px;
+        direction: ltr;
+        unicode-bidi: isolate;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .metric-badge.positive {
+        color: #10b981;
+        background-color: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .metric-badge.negative {
+        color: #ef4444;
+        background-color: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .metric-badge.peak {
+        color: #f59e0b;
+        background-color: rgba(245, 158, 11, 0.15);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        font-weight: bold;
+    }
+    .metric-badge.neutral {
+        color: #94a3b8;
+        background-color: rgba(148, 163, 184, 0.1);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    /* Hybrid Navigation & Accordion UI Styles (Hebrew / RTL) */
+    .sticky-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background-color: rgba(18, 18, 18, 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-bottom: 1px solid #333333;
+        padding: 12px 0;
+        margin: 15px 0 25px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        direction: rtl;
+    }
+    .nav-links {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .nav-links a {
+        color: #FFD700;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        background-color: #1f1f1f;
+        border: 1px solid #333333;
+        transition: all 0.2s ease;
+    }
+    .nav-links a:hover {
+        color: #000000;
+        background-color: #FFD700;
+        border-color: #FFD700;
+    }
+    .nav-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .toggle-btn {
+        background-color: #222222;
+        color: #FF7A00;
+        border: 1px solid #FF7A00;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .toggle-btn:hover {
+        background-color: #FF7A00;
+        color: #000000;
+        border-color: #FF7A00;
+    }
+    .track-accordion {
+        background-color: #181818;
+        border: 1px solid #282828;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+        direction: rtl;
+    }
+    .track-accordion:hover {
+        border-color: #383838;
+    }
+    .track-accordion[open] {
+        border-color: #FF7A00;
+    }
+    .track-summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 14px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #1DB954;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+        background-color: #1a1a1a;
+        transition: background-color 0.2s;
+        direction: rtl;
+    }
+    .track-summary::-webkit-details-marker {
+        display: none;
+    }
+    .track-summary:hover {
+        background-color: #222222;
+    }
+    .track-summary::after {
+        content: '+';
+        font-size: 22px;
+        font-weight: 900;
+        color: #FF7A00;
+        line-height: 1;
+        transition: transform 0.2s ease;
+    }
+    .track-accordion[open] > .track-summary::after {
+        content: '−';
+        color: #FF7A00;
+    }
+    .track-content {
+        padding: 15px 20px;
+        border-top: 1px solid #282828;
+        direction: rtl;
+    }
+    .sub-accordion {
+        background-color: #141721;
+        border: 1px solid #282d3d;
+        border-radius: 6px;
+        margin: 10px 0 16px 0;
+        overflow: hidden;
+        transition: border-color 0.2s, background-color 0.2s;
+        direction: rtl;
+    }
+    .sub-accordion:hover {
+        border-color: #3b4258;
+    }
+    .sub-accordion[open] {
+        border-color: #0088FF;
+        background-color: #10131a;
+    }
+    .sub-summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #38bdf8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+        background-color: #181b24;
+        transition: background-color 0.2s;
+        direction: rtl;
+    }
+    .sub-summary::-webkit-details-marker {
+        display: none;
+    }
+    .sub-summary:hover {
+        background-color: #202430;
+        color: #7dd3fc;
+    }
+    .sub-summary::after {
+        content: '▼';
+        font-size: 10px;
+        color: #777e93;
+        transition: transform 0.2s ease;
+    }
+    .sub-accordion[open] > .sub-summary::after {
+        content: '▲';
+        color: #0088FF;
+    }
+    .sub-accordion ul {
+        margin: 0;
+        padding: 10px 30px 10px 20px;
+        direction: rtl;
+    }
+    .sub-accordion li {
+        padding: 3px 0;
+        font-size: 13px;
+        color: #cbd5e1;
+        direction: rtl;
+    }
+    .expl-link {
+        color: #38bdf8;
+        text-decoration: none;
+        font-size: 0.85em;
+        margin-inline-start: 4px;
+        border-bottom: 1px dotted rgba(56, 189, 248, 0.6);
+        transition: color 0.2s, border-bottom-color 0.2s;
+    }
+    .expl-link:hover {
+        color: #7dd3fc;
+        border-bottom-color: #7dd3fc;
+    }
+    .market-context-box {
+        background-color: #161b22;
+        border: 1px solid #30363d;
+        border-right: 4px solid #38bdf8;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px 0 14px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #c9d1d9;
+        direction: rtl;
+        text-align: right;
+    }
+    .market-context-box strong {
+        color: #38bdf8;
+    }
+    .forecast-box {
+        background-color: #1a1e29;
+        border: 1px solid #2d3748;
+        border-right: 4px solid #a855f7;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px 0 14px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #e2e8f0;
+        direction: rtl;
+        text-align: right;
+    }
+    .forecast-box strong {
+        color: #c084fc;
+    }
+    .forecast-box ul {
+        margin: 6px 0 0 0;
+        padding-right: 18px;
+    }
+    .forecast-box li {
+        margin-bottom: 4px;
+    }
+    .forecast-delta-pos {
+        color: #4ade80;
+        font-weight: 600;
+    }
+    .forecast-delta-neg {
+        color: #f87171;
+        font-weight: 600;
+    }
+    .all-time-2500-box {
+        background: linear-gradient(135deg, #2b2108 0%, #1a1c24 100%);
+        border: 1px solid rgba(255, 215, 0, 0.45);
+        border-right: 4px solid #FFD700;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px 0 14px 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #f1f5f9;
+        box-shadow: 0 0 12px rgba(255, 215, 0, 0.12);
+        direction: rtl;
+        text-align: right;
+    }
+    .all-time-2500-box .at2500-header {
+        font-weight: 700;
+        color: #FFD700;
+        font-size: 14px;
+        margin: 0 0 6px 0;
+    }
+    .all-time-2500-box .at2500-date {
+        color: #cbd5e1;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .all-time-2500-box ul {
+        margin: 6px 0 0 0;
+        padding-right: 18px;
+    }
+    .all-time-2500-box li {
+        margin-bottom: 4px;
+    }
+    .all-time-2500-box strong {
+        color: #fde68a;
+    }
+    .at2500-rank-gold {
+        color: #FFD700;
+        font-weight: 800;
+        font-size: 1.05em;
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+    .at2500-rank-cyan {
+        color: #38bdf8;
+        font-weight: 800;
+        font-size: 1.05em;
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+    .at2500-num {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+    .at2500-peak {
+        color: #fcd34d;
+        font-weight: 600;
+    }
+    .at2500-billion-pill {
+        display: inline-block;
+        margin-inline-start: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(255, 215, 0, 0.18);
+        border: 1px solid rgba(255, 215, 0, 0.6);
+        color: #FFD700;
+        font-size: 11px;
+        font-weight: 800;
+        vertical-align: middle;
+    }
+</style></head>
+<body dir="rtl">
+<h1>Temper City - דוח מדדי ביצועים</h1>
+<p class="spotify-disclaimer"><em>הערה: דוח זה הינו ממוקד Spotify (Spotify-centric); אלא אם צוין במפורש, כל המדדים מקורם ב-Spotify (למשל: ערים, מפות חום וכד').</em></p>
+<div style="background:rgba(29,185,84,0.1); border:1px solid rgba(29,185,84,0.35); border-radius:8px; padding:8px 16px; margin:10px 0 16px 0; display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:bold; color:#4ade80;"><span>📅</span> תאריך הנתונים: 2027-01-01 (יום שישי) • דוח מאומת בסנכרון מלא (100%)</div>
+
+<nav class="sticky-nav">
+<div class="nav-links">
+<a href="#band-overview">סקירת להקה</a>
+<a href="#top-cities">5 הערים המובילות</a>
+<a href="#track-metrics">מדדי שירים</a>
+<a href="#summary">סיכום</a>
+</div>
+<div class="nav-controls">
+<button class="toggle-btn" onclick="toggleAllTracks(true)" type="button">פתח הכל</button>
+<button class="toggle-btn" onclick="toggleAllTracks(false)" type="button">סגור הכל</button>
+</div>
+</nav><h2 id="band-overview">סקירת להקה</h2>
+<p><strong>עוקבים:</strong> 445,355 (<span class="metric-badge positive">▲ +1,409</span>)</p>
+<p><strong>מאזינים חודשיים:</strong> 26,690,180 (<span class="metric-badge positive">▲ +18,983</span>)</p><div class="market-context-box"><strong>הקשר שוק גלובלי (מאקרו Spotify):</strong> ביצועי המאזינים החודשיים של Temper City בולטים לחיוב על רקע מגמת השוק בספוטיפיי (שבה 14.2% מתוך 500 האומנים המובילים חוו ירידה). Temper City תוך ירידה של 5 מקומות בדירוג העולמי (מקום #338, לעומת #333 אתמול). <a class="expl-link" href="report_self_aware.html#sec-spotify">(לצפייה בגרף השוואת השוק 📊)</a></div>
+
+<p class="spotify-rank"><strong>דירוג אומן עולמי (Spotify):</strong> #338 <a class="expl-link" href="ranking_methodology.html#spotify-global-rank_heb">(ראה הסבר)</a> (אתמול: #333, שבוע שעבר: #331, <span class="metric-badge peak">🏆 שיא כל הזמנים</span>: #196).</p>
+<p class="worldwide-rank"><strong>דירוג אומן עולמי דיגיטלי (רב-פלטפורמי משוקלל):</strong> <a class="expl-link" href="ranking_methodology.html#worldwide-digital-artist-rank_heb">(ראה הסבר)</a> #261 (נקודות: 199, אתמול: #169, שבוע שעבר: #256, <span class="metric-badge peak">🏆 שיא כל הזמנים</span>: #45).</p>
+<div class="restaurant-bill" dir="rtl">
+<h3>סיכום השמעות קטלוג ראשי — Temper City (3 שירים מקוריים)</h3>
+<table class="bill-table">
+<thead>
+<tr>
+<th class="platform">פלטפורמה</th>
+<th class="counter">מונה כולל</th>
+<th class="daily-header">השמעות יומיות</th>
+<th class="delta-header">מומנטום 24 שעות</th>
+<th class="unit">יחידה</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="platform">Spotify</td>
+<td class="counter">785,063,913</td>
+<td class="daily-cell">2,329,451</td>
+<td class="delta-cell"><span class="delta negative" title="-83,787 לעומת אתמול (-3.47%)">▼ -83.8K (-3.47%)</span></td>
+<td class="unit">השמעות</td>
+</tr>
+<tr>
+<td class="platform">YouTube</td>
+<td class="counter">200,313,099</td>
+<td class="daily-cell">1,003,779</td>
+<td class="delta-cell"><span class="delta positive" title="+314,236 לעומת אתמול (+45.57%)">▲ +314.2K (+45.57%)</span></td>
+<td class="unit">צפיות והשמעות</td>
+</tr>
+<tr>
+<td class="platform">SoundCloud</td>
+<td class="counter">5,088,359</td>
+<td class="daily-cell">14,143</td>
+<td class="delta-cell"><span class="delta positive" title="+1,011 לעומת אתמול (+7.70%)">▲ +1,011 (+7.70%)</span></td>
+<td class="unit">השמעות</td>
+</tr>
+<tr>
+<td class="platform">Apple Music, iTunes, Deezer</td>
+<td colspan="4" style="color: #888; font-size: 13px; text-align: center;">אינם מפרסמים מונה השמעות פומבי</td>
+</tr>
+<tr class="subtotal-row">
+<td>סה"כ השמעות קטלוג ראשי</td>
+<td class="counter">990,465,371</td>
+<td class="daily-cell">3,347,373</td>
+<td class="delta-cell"><span class="delta positive" title="+231,460 לעומת אתמול (+7.43%)">▲ +231.5K (+7.43%)</span></td>
+<td class="unit">השמעות</td>
+</tr>
+</tbody>
+</table>
+<section class="milestone-box" style="margin-top: 14px; margin-bottom: 25px; padding: 14px 18px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.35); border-radius: 10px; font-size: 13.5px; line-height: 1.6;">
+<div style="font-weight: 700; color: #1DB954; font-size: 14px; margin-bottom: 6px;">🎯 מעקב אבני דרך והשגת יעדים ראליים (קטלוג ראשי • טווח של עד שנה):</div>
+<div style="display: flex; flex-direction: column; gap: 6px; color: #e6edf3;">
+<div>• <strong>קטלוג ראשי (כל הפלטפורמות) ➔ יעד 1 מיליארד:</strong> 990,465,371 מתוך 1,000,000,000 (99.0%) • נותרו: <strong>9,534,629</strong> • קצב יומי: 3,347,373 ➔ <strong>צפי הגעה: בעוד כ-3 ימים (2027-01-04)</strong></div>
+<div>• <strong>Spotify ראשי בלבד (ללא רמיקסים) ➔ יעד 1 מיליארד:</strong> 785,063,913 מתוך 1,000,000,000 (78.5%) • נותרו: <strong>214,936,087</strong> • קצב יומי: 2,329,451 ➔ <strong>צפי הגעה: בעוד כ-92 ימים (2027-04-03)</strong></div>
+</div>
+</section>
+<h3>סיכום השמעות רמיקסים מורשים (5 רמיקסים)</h3>
+<table class="bill-table">
+<thead>
+<tr>
+<th class="platform">פלטפורמה</th>
+<th class="counter">מונה כולל</th>
+<th class="daily-header">השמעות יומיות</th>
+<th class="delta-header">מומנטום 24 שעות</th>
+<th class="unit">יחידה</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="platform">Spotify</td>
+<td class="counter">266,828,442</td>
+<td class="daily-cell">1,524,027</td>
+<td class="delta-cell"><span class="delta positive" title="+284,848 לעומת אתמול (+22.99%)">▲ +284.8K (+22.99%)</span></td>
+<td class="unit">השמעות</td>
+</tr>
+<tr>
+<td class="platform">YouTube</td>
+<td class="counter">23,305,020</td>
+<td class="daily-cell">138,929</td>
+<td class="delta-cell"><span class="delta positive" title="+50,996 לעומת אתמול (+57.99%)">▲ +51.0K (+57.99%)</span></td>
+<td class="unit">צפיות והשמעות</td>
+</tr>
+<tr>
+<td class="platform">SoundCloud</td>
+<td class="counter">2,506,596</td>
+<td class="daily-cell">4,994</td>
+<td class="delta-cell"><span class="delta negative" title="-1,593 לעומת אתמול (-24.18%)">▼ -1,593 (-24.18%)</span></td>
+<td class="unit">השמעות</td>
+</tr>
+<tr>
+<td class="platform">Apple Music, iTunes, Deezer</td>
+<td colspan="4" style="color: #888; font-size: 13px; text-align: center;">אינם מפרסמים מונה השמעות פומבי</td>
+</tr>
+<tr class="subtotal-row">
+<td>סה"כ השמעות רמיקסים מורשים</td>
+<td class="counter">292,640,058</td>
+<td class="daily-cell">1,667,950</td>
+<td class="delta-cell"><span class="delta positive" title="+334,251 לעומת אתמול (+25.06%)">▲ +334.3K (+25.06%)</span></td>
+<td class="unit">השמעות</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+
+
+<h2 id="top-cities">ניתוח 5 הערים המובילות בספוטיפיי (מאזינים • חלון 28 יום)</h2>
+<table>
+<thead>
+<tr>
+<th>שם העיר</th>
+<th>יבשת</th>
+<th>מאזינים נוכחיים</th>
+<th>הפרש לטווח קצר (3 ימים)</th>
+<th>הפרש לטווח ארוך (14 ימים)</th>
+<th>שיא כל הזמנים</th>
+<th>סך ימים נמדדים</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>סידני</td>
+<td>אוקיאניה</td>
+<td>319,023 (<span class="metric-badge negative">▼ -1,077</span>)</td>
+<td><span class="metric-badge positive">▲ +41</span></td>
+<td><span class="metric-badge positive">▲ +6,263</span></td>
+<td>320,100</td>
+<td>250</td>
+</tr>
+<tr>
+<td>מלבורן</td>
+<td>אוקיאניה</td>
+<td>279,065 (<span class="metric-badge positive">▲ +794</span>)</td>
+<td><span class="metric-badge positive">▲ +2,634</span></td>
+<td><span class="metric-badge positive">▲ +14,579</span></td>
+<td>279,065</td>
+<td>178</td>
+</tr>
+<tr>
+<td>סאו פאולו</td>
+<td>דרום אמריקה</td>
+<td>266,292 (<span class="metric-badge negative">▼ -3,822</span>)</td>
+<td><span class="metric-badge negative">▼ -7,690</span></td>
+<td><span class="metric-badge negative">▼ -16,457</span></td>
+<td>345,916</td>
+<td>238</td>
+</tr>
+<tr>
+<td>בריזבן</td>
+<td>אוקיאניה</td>
+<td>240,032 (<span class="metric-badge positive">▲ +663</span>)</td>
+<td><span class="metric-badge positive">▲ +3,201</span></td>
+<td><span class="metric-badge positive">▲ +10,809</span></td>
+<td>240,032</td>
+<td>30</td>
+</tr>
+<tr>
+<td>מקסיקו סיטי</td>
+<td>צפון אמריקה</td>
+<td>236,408 (<span class="metric-badge negative">▼ -1,579</span>)</td>
+<td><span class="metric-badge negative">▼ -2,509</span></td>
+<td><span class="metric-badge negative">▼ -31</span></td>
+<td>332,233</td>
+<td>216</td>
+</tr>
+</tbody>
+</table><h2 id="top-yt-cities">ניתוח 15 הערים המובילות ביוטיוב (צפיות/השמעות • חלון 28 יום)</h2><table>
+<thead>
+<tr>
+<th>שם העיר</th>
+<th>יבשת</th>
+<th>צפיות/השמעות נוכחיות</th>
+<th>הפרש לטווח קצר (3 ימים)</th>
+<th>הפרש לטווח ארוך (14 ימים)</th>
+<th>שיא כל הזמנים</th>
+<th>סך ימים נמדדים</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>בנגקוק</td>
+<td>אסיה</td>
+<td>314,178 (<span class="metric-badge negative">▼ -4,802</span>)</td>
+<td><span class="metric-badge negative">▼ -5,533</span></td>
+<td><span class="metric-badge negative">▼ -5,040</span></td>
+<td>323,038</td>
+<td>20</td>
+</tr>
+<tr>
+<td>פריז</td>
+<td>אירופה</td>
+<td>297,858 (<span class="metric-badge negative">▼ -5,413</span>)</td>
+<td><span class="metric-badge negative">▼ -6,368</span></td>
+<td><span class="metric-badge negative">▼ -18,073</span></td>
+<td>318,708</td>
+<td>20</td>
+</tr>
+<tr>
+<td>ורשה</td>
+<td>אירופה</td>
+<td>296,705 (<span class="metric-badge negative">▼ -1,743</span>)</td>
+<td><span class="metric-badge negative">▼ -2,729</span></td>
+<td><span class="metric-badge negative">▼ -17,331</span></td>
+<td>316,681</td>
+<td>20</td>
+</tr>
+<tr>
+<td>איסטנבול</td>
+<td>אירופה / אסיה</td>
+<td>269,174 (<span class="metric-badge negative">▼ -2,244</span>)</td>
+<td><span class="metric-badge negative">▼ -2,359</span></td>
+<td><span class="metric-badge negative">▼ -4,730</span></td>
+<td>277,130</td>
+<td>20</td>
+</tr>
+<tr>
+<td>קואלה לומפור</td>
+<td>אסיה</td>
+<td>263,229 (<span class="metric-badge negative">▼ -4,642</span>)</td>
+<td><span class="metric-badge negative">▼ -5,220</span></td>
+<td><span class="metric-badge negative">▼ -18,656</span></td>
+<td>285,902</td>
+<td>20</td>
+</tr>
+<tr>
+<td>קייב</td>
+<td>אירופה</td>
+<td>261,859 (<span class="metric-badge negative">▼ -7,921</span>)</td>
+<td><span class="metric-badge negative">▼ -10,571</span></td>
+<td><span class="metric-badge negative">▼ -41,864</span></td>
+<td>317,584</td>
+<td>20</td>
+</tr>
+<tr>
+<td>סאו פאולו</td>
+<td>דרום אמריקה</td>
+<td>231,496 (<span class="metric-badge negative">▼ -9,053</span>)</td>
+<td><span class="metric-badge negative">▼ -10,424</span></td>
+<td><span class="metric-badge negative">▼ -25,698</span></td>
+<td>261,639</td>
+<td>20</td>
+</tr>
+<tr>
+<td>לונדון</td>
+<td>אירופה</td>
+<td>229,688 (<span class="metric-badge negative">▼ -3,748</span>)</td>
+<td><span class="metric-badge negative">▼ -3,944</span></td>
+<td><span class="metric-badge negative">▼ -10,093</span></td>
+<td>242,571</td>
+<td>20</td>
+</tr>
+<tr>
+<td>סיאול</td>
+<td>אסיה</td>
+<td>210,852 (<span class="metric-badge negative">▼ -1,067</span>)</td>
+<td><span class="metric-badge negative">▼ -1,818</span></td>
+<td><span class="metric-badge negative">▼ -5,433</span></td>
+<td>220,007</td>
+<td>20</td>
+</tr>
+<tr>
+<td>מקסיקו סיטי</td>
+<td>צפון אמריקה</td>
+<td>198,850 (<span class="metric-badge negative">▼ -5,705</span>)</td>
+<td><span class="metric-badge negative">▼ -6,592</span></td>
+<td><span class="metric-badge negative">▼ -20,281</span></td>
+<td>225,310</td>
+<td>20</td>
+</tr>
+<tr>
+<td>בנגלורו</td>
+<td>אסיה</td>
+<td>191,880 (<span class="metric-badge negative">▼ -2,631</span>)</td>
+<td><span class="metric-badge negative">▼ -3,156</span></td>
+<td><span class="metric-badge negative">▼ -5,354</span></td>
+<td>197,508</td>
+<td>20</td>
+</tr>
+<tr>
+<td>בודפשט</td>
+<td>אירופה</td>
+<td>189,580 (<span class="metric-badge negative">▼ -5,620</span>)</td>
+<td><span class="metric-badge negative">▼ -7,223</span></td>
+<td><span class="metric-badge negative">▼ -23,904</span></td>
+<td>220,722</td>
+<td>20</td>
+</tr>
+<tr>
+<td>ג׳קרטה</td>
+<td>אסיה</td>
+<td>183,780 (<span class="metric-badge negative">▼ -5,457</span>)</td>
+<td><span class="metric-badge negative">▼ -6,704</span></td>
+<td><span class="metric-badge negative">▼ -20,635</span></td>
+<td>206,173</td>
+<td>20</td>
+</tr>
+<tr>
+<td>לימה</td>
+<td>דרום אמריקה</td>
+<td>182,723 (<span class="metric-badge negative">▼ -4,361</span>)</td>
+<td><span class="metric-badge negative">▼ -5,405</span></td>
+<td><span class="metric-badge negative">▼ -19,940</span></td>
+<td>209,323</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Prague</td>
+<td>לא ידוע</td>
+<td>169,542 (<span class="metric-badge negative">▼ -4,353</span>)</td>
+<td><span class="metric-badge negative">▼ -5,350</span></td>
+<td><span class="metric-badge negative">▼ -13,371</span></td>
+<td>182,913</td>
+<td>14</td>
+</tr>
+</tbody>
+</table>
+<h2 id="track-metrics">מדדי שירים</h2>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Self Aware</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: -0.1, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-self-aware">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על 2.3%, עם תאוצה של -3.0%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואטת.</p>
+<p>בדירוג הגלובלי (Global), השיר ירד מהמקום ה-33 למקום ה-54 (<span class="metric-badge negative">▼ ירידה של 21 מקומות</span>), ונסוג מהטופ 50 לטופ 200. השיר ביומו ה-1 בטופ 200. מתוך 269 ימי מצעד מתועדים, השיר שהה 76 ימים בטופ 10, 147 ימים בטופ 20, ו-191 ימים בטופ 30 (<span class="metric-badge peak">🏆 שיא כל הזמנים</span>: מקום #5).</p>
+<ul><li>Global: דירוג #54 (<span class="metric-badge negative">▼ ירידה של 21 מקומות</span>).</li></ul>
+<p>גילו של השיר "Self Aware" הוא 317 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 751,781,953</p><div class="all-time-2500-box">
+<p class="at2500-header">🏆 דירוג ברשימת 2,500 השירים המושמעים בכל הזמנים בספוטיפיי <span class="at2500-date">(נכון ל-2027-01-01)</span></p>
+<ul>
+<li><strong>דירוג מצטבר כל הזמנים:</strong> <span class="at2500-rank-gold">#2,428</span> <span class="metric-badge positive">▲ +38</span> (עדכון קודם: <span class="at2500-num">#2,466</span>) • <span class="at2500-peak">שיא: <span class="at2500-num">#2,428</span></span></li>
+<li><strong>דירוג פופולריות יומי (מתוך ה-2,500):</strong> <span class="at2500-rank-cyan">#19</span> <span class="metric-badge positive">▲ +14</span> (עדכון קודם: <span class="at2500-num">#33</span>) • <span class="at2500-peak">שיא: <span class="at2500-num">#19</span></span></li>
+<li><strong>ותק ברשימה:</strong> 4 ימים מתועדים ב-Top 2,500 <a class="expl-link" href="global_rank_history_self_aware.html#all-time-2500-rank">(לצפייה בגרף ההיסטורי 📈)</a></li>
+</ul>
+</div>
+<p>השמעות יומיות אחרונות: 2,051,787 (שינוי: <span class="metric-badge negative">▼ -62,376</span>)</p><div class="market-context-box"><strong>הקשר שוק גלובלי (Spotify Global Top 200):</strong> סטייה שלילית ממגמת השוק (2026-12-31): בניגוד למגמה החיובית ברחבי ספוטיפיי — שבה 70% משירי הטופ 200 עלו והשוק הוסיף +43.9M השמעות (ממוצע טופ 20: +596K לשיר) — Self Aware ספג ירידה של -57,632 השמעות למקום #54 (שינוי דירוג: -21). פער זה מעיד על תנועה ייחודית לשיר או דחיקה עונתית (כגון זינוק שירי חגים/כריסמס או שינוי בחשיפת פלייליסטים), ולא על חולשה כללית של הפלטפורמה.</div><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (2,051,787) היו <span class="forecast-delta-neg">נמוכות מהתחזית ▼</span> ב-22,306 (-1.08%) לעומת תחזית אתמול שעמדה על 2,074,093.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>2,066,088</strong> | סך השמעות מצטבר חזוי: <strong>753,848,041</strong>.</li>
+</ul>
+</div>
+
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 3,550,611</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 2,145,156. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 3,323,146 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 2,024,652.</p>
+<h3>צמיחה חזקה — 13 מדינות</h3>
+<details class="sub-accordion" dir="rtl"><summary class="sub-summary" dir="rtl">הצג פירוט מדינות (13)</summary><ul>
+<li>שוודיה: 66.2%</li>
+<li>ניקרגואה: 42.5%</li>
+<li>נורווגיה: 42.5%</li>
+<li>צרפת: 19.1%</li>
+<li>בלגיה: 14.4%</li>
+<li>ליטא: 13.9%</li>
+<li>לוקסמבורג: 13.6%</li>
+<li>גרמניה: 13.2%</li>
+<li>שוויץ: 9.2%</li>
+<li>הונגריה: 7.8%</li>
+<li>ישראל: 6.4%</li>
+<li>אסטוניה: 5.4%</li>
+<li>הולנד: 5.1%</li>
+</ul></details>
+<h3>צמיחה מתונה — 4 מדינות</h3>
+<details class="sub-accordion" dir="rtl"><summary class="sub-summary" dir="rtl">הצג פירוט מדינות (4)</summary><ul>
+<li>איחוד האמירויות הערביות: 4.8%</li>
+<li>ערב הסעודית: 4.5%</li>
+<li>פורטוגל: 4.0%</li>
+<li>אוסטריה: 3.8%</li>
+</ul></details>
+<h3>התקרבות לרמה קבועה — 2 מדינות</h3>
+<details class="sub-accordion" dir="rtl"><summary class="sub-summary" dir="rtl">הצג פירוט מדינות (2)</summary><ul>
+<li>סינגפור: -0.6%</li>
+<li>אוסטרליה: -1.3%</li>
+</ul></details>
+<h3>שלב התכווצות — 6 מדינות</h3>
+<details class="sub-accordion" dir="rtl"><summary class="sub-summary" dir="rtl">הצג פירוט מדינות (6)</summary><ul>
+<li>קנדה: -2.1%</li>
+<li>אוקראינה: -2.5%</li>
+<li>אירלנד: -3.0%</li>
+<li>ארצות הברית: -4.1%</li>
+<li>צ'כיה: -4.3%</li>
+<li>ניו זילנד: -6.0%</li>
+</ul></details>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<p><strong>אקוסיסטם YouTube Charts ו-UGC אורגני (נתוני שיר):</strong> החשיפה הרשמית של השיר ב-28 הימים האחרונים (Content ID) עומדת על 31,172,232 צפיות (~1,113,294 ליום), מתוכן 34.4% (~382,773 ליום) נוצרו באופן אורגני ע״י העלאות מעריצים וסרטוני Shorts של יוצרים.</p>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 192,690,437 צפיות מצטברות (יומי: 934,884, מומנטום 24 שעות: <span class="metric-badge positive">▲ +293,147</span> (+45.68%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +5,113,648 [+2.73%]</span>), עם 2,546,963 לייקים ושיעור מעורבות של 1.32%.</li>
+<li>סאונדקלאוד: 4,956,413 השמעות (יומי: 13,230, מומנטום 24 שעות: <span class="metric-badge positive">▲ +1,109</span> (+9.15%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +79,891 [+1.64%]</span>), 116,484 לייקים (+420), ו-752 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>פעיל כעת ב-27 מצעדים ב-27 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 230 ימים, הגיע ל-72 מדינות, עם דירוג שיא של כל הזמנים: מקום #1 בתימן.</p>
+<p>המצעד המוביל: שוויץ בדירוג #34 (<span class="metric-badge negative">▼ ירידה של 20 מקומות</span>, שיא: #3).</p>
+<h3>תובנות YouTube</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 90 ימים, הגיע ל-28 מדינות, עם דירוג שיא של כל הזמנים: מקום #2 באוסטריה.</p>
+<p>המצעד המוביל: אוסטרליה בדירוג #40 (ללא שינוי, שיא: #13).</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>פעיל כעת ב-12 מצעדים ב-12 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 109 ימים, הגיע ל-71 מדינות, עם דירוג שיא של כל הזמנים: מקום #1 בבלארוס, קפריסין.</p>
+<p>המצעד המוביל: בלגיה בדירוג #23 (כניסה מחדש, שיא: #6).</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>פעיל כעת ב-13 מצעדים ב-13 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 105 ימים, הגיע ל-59 מדינות, עם דירוג שיא של כל הזמנים: מקום #1 בליטא, פולין, סלובקיה, דרום אפריקה.</p>
+<p>המצעד המוביל: סינגפור בדירוג #38 (<span class="metric-badge negative">▼ ירידה של 3 מקומות</span>, שיא: #14).</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Self Aware-LUM!X</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: +2.6, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-self-aware-lum-x">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגลובלי עומד כעת על 92.9%, עם תאוצה של 37.1%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואצת.</p>
+<p>גילו של השיר "Self Aware-LUM!X" הוא 159 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 113,146,449</p>
+<p>השמעות יומיות אחרונות: 764,051 (שינוי: <span class="metric-badge positive">▲ +206,670</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (764,051) היו <span class="forecast-delta-pos">גבוהות מהתחזית ▲</span> ב-+242,142 (+46.40%) לעומת תחזית אתמול שעמדה על 521,909.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>575,553</strong> | סך השמעות מצטבר חזוי: <strong>113,722,002</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 773,367</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 603,377. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 620,221 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 480,052.</p>
+<h3>צמיחה חזקה — 3 מדינות</h3>
+<details class="sub-accordion" dir="rtl"><summary class="sub-summary" dir="rtl">הצג פירוט מדינות (3)</summary><ul>
+<li>גרמניה: 71.1%</li>
+<li>אוסטריה: 46.3%</li>
+<li>שוויץ: 32.5%</li>
+</ul></details>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 7,214,916 צפיות מצטברות (יומי: 71,059, מומנטום 24 שעות: <span class="metric-badge positive">▲ +26,269</span> (+58.65%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +318,187 [+4.61%]</span>), עם 45,460 לייקים ושיעור מעורבות של 0.63%.</li>
+<li>סאונדקלאוד: 1,545,663 השמעות (יומי: 610, מומנטום 24 שעות: <span class="metric-badge negative">▼ -1,549</span> (-71.75%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +13,003 [+0.85%]</span>), 45,523 לייקים (+69), ו-333 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 1 ימים, הגיע ל-1 מדינות, עם דירוג שיא של כל הזמנים: מקום #152 באלג'יריה.</p>
+<p>המצעד המוביל: אלג'יריה בדירוג #152 (כניסה חדשה, שיא: #152).</p>
+<h3>תובנות YouTube</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי YouTube היום.</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 10 ימים, הגיע ל-7 מדינות, עם דירוג שיא של כל הזמנים: מקום #3 בצ'כיה.</p>
+<p>המצעד המוביל: צ'כיה בדירוג #99 (כניסה חדשה, שיא: #3).</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Deezer היום.</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Self Aware-Ian Asher</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: +0.4, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-self-aware-ian-asher">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על 10.6%, עם תאוצה של 4.7%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואצת.</p>
+<p>גילו של השיר "Self Aware-Ian Asher" הוא 159 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 112,141,503</p>
+<p>השמעות יומיות אחרונות: 398,927 (שינוי: <span class="metric-badge positive">▲ +17,816</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (398,927) היו <span class="forecast-delta-pos">גבוהות מהתחזית ▲</span> ב-+43,265 (+12.16%) לעומת תחזית אתמול שעמדה על 355,662.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>359,859</strong> | סך השמעות מצטבר חזוי: <strong>112,501,362</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 951,713</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 394,591. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 745,493 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 338,778.</p>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 10,255,018 צפיות מצטברות (יומי: 45,872, מומנטום 24 שעות: <span class="metric-badge positive">▲ +16,364</span> (+55.46%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +223,388 [+2.23%]</span>), עם 106,240 לייקים ושיעור מעורבות של 1.04%.</li>
+<li>סאונדקלאוד: 655,847 השמעות (יומי: 2,475, מומנטום 24 שעות: <span class="metric-badge positive">▲ +137</span> (+5.86%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +14,688 [+2.29%]</span>), 19,066 לייקים (+62), ו-161 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Apple Music היום.</p>
+<h3>תובנות YouTube</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי YouTube היום.</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי iTunes היום.</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Deezer היום.</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Reverse Psychology</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: -0.8, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-reverse-psychology">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על -0.5%, עם תאוצה של -12.7%. זה מצביע על כך שהשיר נמצא בשלב התכווצות מואצת.</p>
+<p>גילו של השיר "Reverse Psychology" הוא 127 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 21,551,488</p>
+<p>השמעות יומיות אחרונות: 142,137 (שינוי: <span class="metric-badge negative">▼ -20,642</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (142,137) היו <span class="forecast-delta-neg">נמוכות מהתחזית ▼</span> ב-7,780 (-5.19%) לעומת תחזית אתמול שעמדה על 149,917.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>148,745</strong> | סך השמעות מצטבר חזוי: <strong>21,700,233</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 306,958</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 157,925. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 214,023 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 143,219.</p>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<p><strong>אקוסיסטם YouTube Charts ו-UGC אורגני (נתוני שיר):</strong> החשיפה הרשמית של השיר ב-28 הימים האחרונים (Content ID) עומדת על 682,524 צפיות (~24,376 ליום), מתוכן 5.6% (~1,365 ליום) נוצרו באופן אורגני ע״י העלאות מעריצים וסרטוני Shorts של יוצרים.</p>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 3,707,689 צפיות מצטברות (יומי: 29,471, מומנטום 24 שעות: <span class="metric-badge positive">▲ +8,823</span> (+42.73%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +161,080 [+4.54%]</span>), עם 76,903 לייקים ושיעור מעורבות של 2.07%.</li>
+<li>סאונדקלאוד: 73,703 השמעות (יומי: 337, מומנטום 24 שעות: <span class="metric-badge negative">▼ -60</span> (-15.11%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +2,764 [+3.90%]</span>), 2,204 לייקים (+19), ו-22 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Apple Music היום.</p>
+<h3>תובנות YouTube</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי YouTube היום.</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 11 ימים, הגיע ל-7 מדינות, עם דירוג שיא של כל הזמנים: מקום #33 בפולין.</p>
+<p>המצעד המוביל: פולין בדירוג #33 (<span class="metric-badge positive">▲ עלייה של 86 מקומות</span>, שיא: #33).</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 3 ימים, הגיע ל-2 מדינות, עם דירוג שיא של כל הזמנים: מקום #84 בתאילנד.</p>
+<p>המצעד המוביל: תאילנד בדירוג #84 (כניסה חדשה, שיא: #84).</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Self Aware-Gravagerz</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: +2.2, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-self-aware-gravagerz">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על 53.8%, עם תאוצה של 55.6%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואצת.</p>
+<p>גילו של השיר "Self Aware-Gravagerz" הוא 118 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 9,841,580</p>
+<p>השמעות יומיות אחרונות: 115,329 (שינוי: <span class="metric-badge positive">▲ +41,188</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (115,329) היו <span class="forecast-delta-pos">גבוהות מהתחזית ▲</span> ב-+42,607 (+58.59%) לעומת תחזית אתמול שעמדה על 72,722.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>77,342</strong> | סך השמעות מצטבר חזוי: <strong>9,918,922</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 154,972</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 87,564. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 125,481 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 67,822.</p>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 5,385,011 צפיות מצטברות (יומי: 17,778, מומנטום 24 שעות: <span class="metric-badge positive">▲ +6,736</span> (+61.00%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +82,150 [+1.55%]</span>), עם 33,648 לייקים ושיעור מעורבות של 0.62%.</li>
+<li>סאונדקלאוד: 98,403 השמעות (יומי: 1,020, מומנטום 24 שעות: <span class="metric-badge negative">▼ -171</span> (-14.36%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +7,047 [+7.71%]</span>), 3,248 לייקים (+32), ו-65 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Apple Music היום.</p>
+<h3>תובנות YouTube</h3>
+<p>פעיל כעת ב-4 מצעדים ב-4 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 5 ימים, הגיע ל-4 מדינות, עם דירוג שיא של כל הזמנים: מקום #52 באסטוניה.</p>
+<p>המצעד המוביל: אסטוניה בדירוג #52 (ללא שינוי, שיא: #52).</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי iTunes היום.</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Deezer היום.</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Self Aware-Ely Oaks</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: +0.6, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-self-aware-ely-oaks">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על 39.6%, עם תאוצה של 10.3%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואצת.</p>
+<p>גילו של השיר "Self Aware-Ely Oaks" הוא 103 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 8,035,276</p>
+<p>השמעות יומיות אחרונות: 123,099 (שינוי: <span class="metric-badge positive">▲ +11,464</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (123,099) היו <span class="forecast-delta-pos">גבוהות מהתחזית ▲</span> ב-+42,925 (+53.54%) לעומת תחזית אתמול שעמדה על 80,174.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>93,747</strong> | סך השמעות מצטבר חזוי: <strong>8,129,023</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 155,646</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 103,554. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 116,022 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 72,631.</p>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 183,643 צפיות מצטברות (יומי: 3,182, מומנטום 24 שעות: <span class="metric-badge positive">▲ +1,224</span> (+62.51%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +15,428 [+9.17%]</span>), עם 1,623 לייקים ושיעור מעורבות של 0.88%.</li>
+<li>סאונדקלאוד: 63,126 השמעות (יומי: 455, מומנטום 24 שעות: <span class="metric-badge negative">▼ -70</span> (-13.33%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +3,040 [+5.06%]</span>), 2,230 לייקים (+16), ו-22 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Apple Music היום.</p>
+<h3>תובנות YouTube</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי YouTube היום.</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי iTunes היום.</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Deezer היום.</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Self Aware-oskar med k</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: +0.4, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-self-aware-oskar-med-k">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על 16.4%, עם תאוצה של 6.7%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואצת.</p>
+<p>גילו של השיר "Self Aware-oskar med k" הוא 87 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 23,663,634</p>
+<p>השמעות יומיות אחרונות: 122,621 (שינוי: <span class="metric-badge positive">▲ +7,710</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (122,621) היו <span class="forecast-delta-pos">גבוהות מהתחזית ▲</span> ב-+25,838 (+26.70%) לעומת תחזית אתמול שעמדה על 96,783.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>99,319</strong> | סך השמעות מצטבר חזוי: <strong>23,762,953</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 181,164</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 118,924. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 164,905 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 91,721.</p>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 266,432 צפיות מצטברות (יומי: 1,038, מומנטום 24 שעות: <span class="metric-badge positive">▲ +403</span> (+63.46%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +5,080 [+1.94%]</span>), עם 5,091 לייקים ושיעור מעורבות של 1.91%.</li>
+<li>סאונדקלאוד: 143,557 השמעות (יומי: 434, מומנטום 24 שעות: <span class="metric-badge positive">▲ +60</span> (+16.04%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +2,478 [+1.76%]</span>), 4,516 לייקים (+11), ו-99 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Apple Music היום.</p>
+<h3>תובנות YouTube</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי YouTube היום.</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי iTunes היום.</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Deezer היום.</p>
+</div>
+</details>
+<details class="track-accordion" dir="rtl">
+<summary class="track-summary" dir="rtl"><span class="track-name">Sex &amp; Drugs</span></summary>
+<div class="track-content">
+<p><strong>אמינות וסבירות נתונים:</strong> רמת ביטחון בנתונים: <strong>גבוהה</strong>. יחסי הנתונים יציבים ותקינים מבחינה סטטיסטית (השמעות Z: +0.1, מאזינים Z: -0.4, עוקבים Z: -1.0), מה שמצביע על מהימנות גבוהה של הנתונים לניתוח. <a class="expl-link" href="data_integrity_temper_city.html#streams-sex---drugs">(הצג על גבי גרף אבחון חריגות 📊)</a></p>
+<p>המומנטום הגלובלי עומד כעת על 7.3%, עם תאוצה של -0.6%. זה מצביע על כך שהשיר נמצא בשלב התרחבות מואטת.</p>
+<p>גילו של השיר "Sex &amp; Drugs" הוא 78 ימים</p>
+<p>סך השמעות מצטבר (Spotify): 11,730,472</p>
+<p>השמעות יומיות אחרונות: 135,527 (שינוי: <span class="metric-badge negative">▼ -769</span>)</p><div class="forecast-box">
+<strong>תחזית והערכת ביצועי מודל דעיכה טבעית:</strong>
+<ul>
+<li><strong>הערכת ביצועים מול תחזית אתמול:</strong> השמעות יומיות בפועל היום (135,527) היו <span class="forecast-delta-pos">גבוהות מהתחזית ▲</span> ב-+8,036 (+6.30%) לעומת תחזית אתמול שעמדה על 127,491.</li>
+<li><strong>כיול מודל דינמי:</strong> מודל הדעיכה הטבעית התעדכן וכייל את הפרמטרים מחדש בהתאם לנתוני האמת של היום.</li>
+<li><strong>תחזית למחר (2027-01-02):</strong> השמעות יומיות חזויות: <strong>128,383</strong> | סך השמעות מצטבר חזוי: <strong>11,858,855</strong>.</li>
+</ul>
+</div>
+
+<p>השמעות יומיות הגבוהות ביותר אי פעם: 284,216</p>
+<p>המחזור הנוכחי נמצא בעיצומו (יום 4 מתוך 7). הממוצע החלקי הנוכחי עומד על 137,816. נתון זה נמוך מרצפת השיא של כל הזמנים שעומדת על 205,398 וגבוה מממוצע הרצפה של השבוע הקודם שעומד על 132,384.</p>
+<h3>מדדי קהל ומדיה חברתית רב-פלטפורמיים</h3>
+<p><strong>אקוסיסטם YouTube Charts ו-UGC אורגני (נתוני שיר):</strong> החשיפה הרשמית של השיר ב-28 הימים האחרונים (Content ID) עומדת על 993,413 צפיות (~35,479 ליום), מתוכן 15.2% (~5,386 ליום) נוצרו באופן אורגני ע״י העלאות מעריצים וסרטוני Shorts של יוצרים.</p>
+<ul>
+<li>יוטיוב (וידאו ואודיו רשמיים): 3,914,973 צפיות מצטברות (יומי: 39,424, מומנטום 24 שעות: <span class="metric-badge positive">▲ +12,266</span> (+45.17%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +210,652 [+5.69%]</span>), עם 74,795 לייקים ושיעור מעורבות של 1.91%.</li>
+<li>סאונדקלאוד: 58,243 השמעות (יומי: 576, מומנטום 24 שעות: <span class="metric-badge negative">▼ -38</span> (-6.19%) לעומת אתמול, 7 ימים: <span class="metric-badge positive">▲ +3,765 [+6.91%]</span>), 2,073 לייקים (+11), ו-32 שיתופים.</li>
+</ul>
+<h3>תובנות מצעדי Apple Music</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי Apple Music היום.</p>
+<h3>תובנות YouTube</h3>
+<p>לא נרשמו מיקומים פעילים במצעדי YouTube היום.</p>
+<h3>תובנות מצעדי iTunes</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 13 ימים, הגיע ל-9 מדינות, עם דירוג שיא של כל הזמנים: מקום #17 בשוודיה.</p>
+<p>המצעד המוביל: צרפת בדירוג #154 (<span class="metric-badge positive">▲ עלייה של 37 מקומות</span>, שיא: #143).</p>
+<h3>תובנות מצעדי Deezer</h3>
+<p>פעיל כעת ב-1 מצעדים ב-1 מדינות היום, עם 0 מיקומים בטופ 10 (מתוכם 0 במקום הראשון). עוגן היסטורי: נמדד במשך 2 ימים, הגיע ל-2 מדינות, עם דירוג שיא של כל הזמנים: מקום #38 בסינגפור.</p>
+<p>המצעד המוביל: סינגפור בדירוג #38 (כניסה חדשה, שיא: #38).</p>
+</div>
+</details>
+<h2 id="summary">סיכום</h2>
+<p>הרמיקסים המורשים עבור 'Self Aware' (LUM!X ו-Ian Asher ו-Gravagerz ו-Ely Oaks ו-oskar med k) תרמו סך משולב של 1,524,027 השמעות יומיות היום. נתון זה מהווה תוספת של 74.3% להשמעות היומיות של השיר המקורי.</p>
+
+<script>
+function toggleAllTracks(open) {
+    document.querySelectorAll('details.track-accordion').forEach(function(d) {
+        d.open = open;
+    });
+    if (!open) {
+        document.querySelectorAll('details.sub-accordion').forEach(function(d) {
+            d.open = false;
+        });
+    }
+}
+</script></body>
+</html>
