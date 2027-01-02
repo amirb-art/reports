@@ -261,9 +261,9 @@
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
                 <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Streaming Momentum &amp; Damped Trend Forecast</h1>
-                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.7.1</span>
+                <span class="bg-indigo-900/70 text-indigo-200 text-xs px-3 py-1 rounded-full font-mono font-bold border border-indigo-400/40 shadow-inner">v03.8.0</span>
             </div>
-            <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • 14-Day Lookback Holt's Damped Trend Forecast (21 Days Ahead) • Top 2,500 &amp; Dynamic Milestone ETAs</p>
+            <p class="text-indigo-100 text-sm md:text-base">Live Release Velocity Tracker • Adaptive 14D Holt Damped Trend (Sun/Mon Dip Adjusted) • Top 2,500 &amp; Dynamic Milestone ETAs</p>
         </div>
 
         <div class="p-4 md:p-6">
@@ -1035,9 +1035,91 @@
         }
 
         // =========================================================================
-        // Holt's Damped Trend Model on Daily Velocity (14-Day Lookback Window)
-        // Supports both hourly launch samples and daily catalog samples
+        // Unified Adaptive Holt Damped Trend + Sun/Mon Weekend-Dip Model (v03.8.0)
+        // 1-to-1 parity with sharing_engine v16.10.0 & generate_ai_insights v07.3.0
         // =========================================================================
+        function computeAdaptivePhi(trackAgeDays) {
+            const ratio = Math.max(0, Math.min(1, (Number(trackAgeDays || 0) - 60) / 120));
+            return Number((0.70 + 0.15 * ratio).toFixed(4));
+        }
+
+        function computeMedian(arr) {
+            if (!arr || arr.length === 0) return 1.0;
+            const s = [...arr].sort((a, b) => a - b);
+            const mid = Math.floor(s.length / 2);
+            return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+        }
+
+        function computeWeekendDipFactorsFromDaily(dailyEntries, maxWindowDays = 56, shrinkWeeks = 2.0) {
+            // JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+            // Tue-Sat fixed at 1.00; only Sun (0) and Mon (1) get empirical dip factors.
+            const factors = { 0: 1.0, 1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0 };
+            const valid = (dailyEntries || []).filter(e => e && e.daily > 0);
+            if (valid.length < 14) return factors;
+
+            const sub = valid.slice(-maxWindowDays);
+            const n = sub.length;
+            const ratiosByDow = { 0: [], 1: [] }; // 0=Sun, 1=Mon
+
+            for (let k = 0; k < n; k++) {
+                const dowK = sub[k].dow;
+                if (dowK !== 0 && dowK !== 1) continue;
+                const lo = Math.max(0, k - 3);
+                const hi = Math.min(n, k + 4);
+                let sumClean = 0;
+                let cntClean = 0;
+                for (let j = lo; j < hi; j++) {
+                    if (sub[j].dow >= 2 && sub[j].dow <= 6) {
+                        sumClean += sub[j].daily;
+                        cntClean += 1;
+                    }
+                }
+                if (cntClean >= 3 && sumClean > 0) {
+                    const base = sumClean / cntClean;
+                    ratiosByDow[dowK].push(sub[k].daily / base);
+                }
+            }
+
+            for (const dipDow of [0, 1]) {
+                const arr = ratiosByDow[dipDow];
+                if (arr.length > 0) {
+                    const med = computeMedian(arr);
+                    const w = arr.length / (arr.length + shrinkWeeks * 0.5);
+                    const f = 1.0 + w * (med - 1.0);
+                    factors[dipDow] = Number(Math.max(0.70, Math.min(1.05, f)).toFixed(4));
+                }
+            }
+            return factors;
+        }
+
+        function buildDailyHistoryEntries(sortedPoints) {
+            // Collapse multiple snapshots per calendar day into the latest snapshot of each day
+            const byDay = new Map();
+            for (const p of sortedPoints) {
+                const dt = new Date(p.datetime);
+                if (isNaN(dt.getTime())) continue;
+                const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                byDay.set(key, { key, ms: dt.getTime(), dow: dt.getDay(), streams: Number(p.streams) });
+            }
+            const days = Array.from(byDay.values()).sort((a, b) => a.ms - b.ms);
+            const entries = [];
+            for (let i = 1; i < days.length; i++) {
+                const dtDays = (days[i].ms - days[i - 1].ms) / 86400000;
+                const rawDiff = days[i].streams - days[i - 1].streams;
+                const daily = dtDays > 0 ? (rawDiff / dtDays) : 0;
+                if (daily > 0) {
+                    entries.push({
+                        key: days[i].key,
+                        ms: days[i].ms,
+                        dow: days[i].dow,
+                        streams: days[i].streams,
+                        daily
+                    });
+                }
+            }
+            return { days, entries };
+        }
+
         function fitDampedTrendModel(points) {
             if (!points || points.length < 2) return null;
 
@@ -1048,12 +1130,9 @@
 
             const LOOKBACK_DAYS = 14;
             const windowStartMs = lastTimeMs - LOOKBACK_DAYS * 24 * 3600 * 1000;
-
-            const dailyRates = [];
             const firstTimeMs = new Date(sorted[0].datetime).getTime();
             const effectiveStartMs = Math.max(firstTimeMs, windowStartMs);
             const spanDays = (lastTimeMs - effectiveStartMs) / (24 * 3600 * 1000);
-
             if (spanDays < 0.05) return null;
 
             function interpolateStreamsAt(targetMs) {
@@ -1071,60 +1150,63 @@
                 return lastTotal;
             }
 
-            const numFullDays = Math.floor(spanDays);
-            if (numFullDays >= 2) {
-                for (let d = numFullDays; d >= 1; d--) {
-                    const tPrev = lastTimeMs - d * 24 * 3600 * 1000;
-                    const tCurr = lastTimeMs - (d - 1) * 24 * 3600 * 1000;
-                    const rate = interpolateStreamsAt(tCurr) - interpolateStreamsAt(tPrev);
-                    if (rate > 0) dailyRates.push(rate);
-                }
+            const { entries: dailyEntries } = buildDailyHistoryEntries(sorted);
+            let dipFactors = { 0: 1.0, 1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0 };
+            let cleanRates = [];
+            let trackAgeDays = dailyEntries.length;
+
+            if (dailyEntries.length >= 2) {
+                dipFactors = computeWeekendDipFactorsFromDaily(dailyEntries);
+                const winEntries = dailyEntries.slice(-LOOKBACK_DAYS);
+                cleanRates = winEntries.map(e => e.daily / (dipFactors[e.dow] || 1.0));
             } else {
+                // Hourly launch-week fallback (< 2 full calendar days)
                 for (let i = 1; i < sorted.length; i++) {
                     const t0 = new Date(sorted[i - 1].datetime).getTime();
                     const t1 = new Date(sorted[i].datetime).getTime();
                     if (t1 >= effectiveStartMs && t1 > t0) {
                         const dtDays = (t1 - t0) / (24 * 3600 * 1000);
                         const rate = (sorted[i].streams - sorted[i - 1].streams) / dtDays;
-                        if (rate > 0) dailyRates.push(rate);
+                        if (rate > 0) cleanRates.push(rate);
                     }
                 }
+                trackAgeDays = Math.max(1, Math.round(spanDays));
             }
 
-            if (dailyRates.length === 0) return null;
+            if (cleanRates.length === 0) return null;
 
             const windowAvgDailyRate = (lastTotal - interpolateStreamsAt(effectiveStartMs)) / spanDays;
 
-            // Exact Parity with Main Dashboard (sharing_engine compute_robust_21d_forecast):
-            // 14-Day OLS linear momentum slope + Level anchored to latest daily rate + fixed phi = 0.85
-            const n = dailyRates.length;
+            // Exact 1-to-1 parity with sharing_engine v16.10.0 & generate_ai_insights v07.3.0:
+            // Deseasonalized 14D OLS slope + clean Level + Adaptive φ + Sun/Mon dip re-application
+            const n = cleanRates.length;
             let slope = 0;
             if (n >= 2) {
                 let sumX = 0, sumY = 0;
                 for (let i = 0; i < n; i++) {
                     sumX += i;
-                    sumY += dailyRates[i];
+                    sumY += cleanRates[i];
                 }
                 const meanX = sumX / n;
                 const meanY = sumY / n;
                 let num = 0, den = 0;
                 for (let i = 0; i < n; i++) {
                     const dx = i - meanX;
-                    num += dx * (dailyRates[i] - meanY);
+                    num += dx * (cleanRates[i] - meanY);
                     den += dx * dx;
                 }
                 slope = den > 0 ? (num / den) : 0;
             }
 
-            const lastDaily = dailyRates[n - 1];
-            const posRates = dailyRates.filter(r => r > 0);
+            const lastClean = cleanRates[n - 1];
+            const posRates = cleanRates.filter(r => r > 0);
             const fallbackMean = posRates.length > 0 ? posRates.reduce((a, b) => a + b, 0) / posRates.length : 1;
-            const l = lastDaily > 0 ? lastDaily : fallbackMean;
+            const l = lastClean > 0 ? lastClean : fallbackMean;
             const b = slope;
-            const phi = 0.85;
+            const phi = computeAdaptivePhi(trackAgeDays);
 
-            const minRate = Math.min(...dailyRates);
-            const maxRate = Math.max(...dailyRates);
+            const minRate = Math.min(...cleanRates);
+            const maxRate = Math.max(...cleanRates);
             const minFloor = Math.max(0, minRate * 0.1);
             const maxCeiling = Math.max(maxRate * 1.5, l * 1.6);
 
@@ -1133,8 +1215,9 @@
                 for (let i = 1; i <= h; i++) {
                     phiSum += Math.pow(phi, i);
                 }
-                const val = l + b * phiSum;
-                return Math.min(maxCeiling, Math.max(minFloor, val));
+                const cleanVal = Math.min(maxCeiling, Math.max(minFloor, l + b * phiSum));
+                const targetDow = new Date(lastTimeMs + h * 86400000).getDay();
+                return cleanVal * (dipFactors[targetDow] || 1.0);
             }
 
             function predictStreamsAtDays(daysAhead) {
@@ -1188,6 +1271,9 @@
 
             return {
                 phi, level: l, trend: b,
+                sunDipPct: Number(((dipFactors[0] - 1) * 100).toFixed(1)),
+                monDipPct: Number(((dipFactors[1] - 1) * 100).toFixed(1)),
+                dipFactors,
                 lastTotal,
                 windowAvgDailyRate,
                 pred7d: predictStreamsAtDays(7),
@@ -1327,7 +1413,9 @@
 
                 const badge = document.getElementById('modelParamsBadge');
                 if (badge) {
-                    badge.innerText = `Level: ${formatNumber(dampedModel.level)}/d | Trend: ${dampedModel.trend >= 0 ? '+' : ''}${formatNumber(dampedModel.trend)}/d | φ: ${dampedModel.phi}`;
+                    const sunStr = `${dampedModel.sunDipPct >= 0 ? '+' : ''}${dampedModel.sunDipPct.toFixed(1)}%`;
+                    const monStr = `${dampedModel.monDipPct >= 0 ? '+' : ''}${dampedModel.monDipPct.toFixed(1)}%`;
+                    badge.innerText = `Clean Level: ${formatNumber(dampedModel.level)}/d | Trend: ${dampedModel.trend >= 0 ? '+' : ''}${formatNumber(dampedModel.trend)}/d | φ: ${dampedModel.phi.toFixed(2)} | Dip: Sun ${sunStr}, Mon ${monStr}`;
                 }
 
                 // Dynamic Top 2,500 Entry Milestone
@@ -1939,50 +2027,29 @@
         function computeHistorical1BForecasts(points, targetStreams = 1_000_000_000) {
             if (!Array.isArray(points) || points.length < 15 || !targetStreams || targetStreams <= 0) return [];
             const sorted = [...points].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
-
-            // Deduplicate to 1 snapshot per calendar day (latest snapshot of that day)
-            const byDay = new Map();
-            for (const p of sorted) {
-                const dt = new Date(p.datetime);
-                if (isNaN(dt.getTime())) continue;
-                const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-                byDay.set(key, { ms: dt.getTime(), streams: Number(p.streams) });
-            }
-            const dailyPts = Array.from(byDay.values()).sort((a, b) => a.ms - b.ms);
-            if (dailyPts.length < 16) return [];
-
-            // Precompute daily rates between consecutive days
-            const dayRates = new Array(dailyPts.length).fill(null);
-            for (let i = 1; i < dailyPts.length; i++) {
-                const dtDays = (dailyPts[i].ms - dailyPts[i - 1].ms) / 86400000;
-                if (dtDays > 0) {
-                    const r = (dailyPts[i].streams - dailyPts[i - 1].streams) / dtDays;
-                    if (r > 0) dayRates[i] = r;
-                }
-            }
+            const { entries: dailyEntries } = buildDailyHistoryEntries(sorted);
+            if (dailyEntries.length < 15) return [];
 
             const TARGET = targetStreams;
-            const phi = 0.85;
             const MAX_DAYS = 1500;
-            const phiSums = new Array(MAX_DAYS + 1).fill(0);
-            for (let h = 1; h <= MAX_DAYS; h++) {
-                phiSums[h] = phiSums[h - 1] + Math.pow(phi, h);
-            }
 
             const hist = [];
-            for (let i = 14; i < dailyPts.length; i++) {
-                const obsMs = dailyPts[i].ms;
-                const lastTotal = dailyPts[i].streams;
+            for (let i = 13; i < dailyEntries.length; i++) {
+                const obsMs = dailyEntries[i].ms;
+                const obsDow = dailyEntries[i].dow;
+                const lastTotal = dailyEntries[i].streams;
                 if (lastTotal >= TARGET) {
                     hist.push({ obsMs, predMs: obsMs, reached: true });
                     continue;
                 }
-                const windowRates = [];
-                for (let j = Math.max(1, i - 13); j <= i; j++) {
-                    if (dayRates[j] !== null && dayRates[j] > 0) {
-                        windowRates.push(dayRates[j]);
-                    }
-                }
+
+                // Strictly causal Sun/Mon dip factors & Adaptive φ using only history up to day i
+                const histSlice = dailyEntries.slice(0, i + 1);
+                const dipFactors = computeWeekendDipFactorsFromDaily(histSlice);
+                const phi = computeAdaptivePhi(histSlice.length);
+
+                const winEntries = histSlice.slice(-14);
+                const windowRates = winEntries.map(e => e.daily / (dipFactors[e.dow] || 1.0));
                 if (windowRates.length < 2) continue;
 
                 const n = windowRates.length;
@@ -2005,8 +2072,14 @@
 
                 let acc = lastTotal;
                 let predMs = null;
+                let phiPow = 1.0;
+                let phiSum = 0.0;
                 for (let day = 1; day <= MAX_DAYS; day++) {
-                    const dr = Math.min(maxCeiling, Math.max(minFloor, l + b * phiSums[day]));
+                    phiPow *= phi;
+                    phiSum += phiPow;
+                    const cleanDr = Math.min(maxCeiling, Math.max(minFloor, l + b * phiSum));
+                    const targetDow = (obsDow + day) % 7;
+                    const dr = cleanDr * (dipFactors[targetDow] || 1.0);
                     if (acc + dr >= TARGET) {
                         const frac = Math.max(0, Math.min(1, (TARGET - acc) / Math.max(1, dr)));
                         predMs = obsMs + ((day - 1) + frac) * 86400000;
